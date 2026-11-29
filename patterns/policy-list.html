@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Danh sách chính sách — một mục một khối, giá trị là điểm nhìn — uiux-asset</title>
+<meta name="description" content="Danh sách bản ghi đồng dạng (chính sách kế toán): bản cũ chia mỗi mục làm hai khối mờ; ba cách sửa: bảng, thẻ giá trị nổi, bento. Cùng dữ liệu, cùng màu sản phẩm.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=e3b39182c0">
+<style>
+.md-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+/* khung sản phẩm: giữ màu app gốc (chữ navy, nhãn xanh mòng két), luôn nền sáng */
+.pl { --ink: #0f2747; --ink2: #4a5b70; --ink3: #56657a; --teal: #1f6f6a; --line: #e3e8ee; --soft: #f5f7fa; --ok: #1f7a4a; --okbg: #e6f4ec;
+  color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; font: 15px/1.45 "Inter", var(--aw-font); }
+.pl * { box-sizing: border-box; } .pl { min-width: 0; max-width: 100%; }
+.pl h3 { margin: 0; }
+.pl .kick { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+.pl .ttl { font-size: 26px; font-weight: 500; margin: 4px 0 20px; }
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--aw-surface-2, #eee); }
+.seg button { all: unset; cursor: pointer; white-space: nowrap; padding: 8px 14px; border-radius: 9px; font-size: 14px; color: var(--aw-ink-2, #555); }
+.seg button[aria-pressed=true] { background: var(--aw-surface, #fff); color: var(--aw-ink, #111); box-shadow: 0 0 0 1px var(--aw-line, #ddd); }
+.why { margin: 0; font-size: 14px; color: var(--aw-ink-2, #555); }
+.ib { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--ink3); }
+.ib:hover, .ib:focus-visible { background: var(--soft); color: var(--ink); } .ib:focus-visible { outline: 2px solid var(--teal); }
+.chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+.chip.draft { background: #fff4e0; color: #8a4b00; }
+/* «Trước»: bản đang chạy (mỗi mục chia đôi bằng vạch mờ, 5 nhãn hoa) */
+.v0 .it { border: 1px solid #edf0f3; border-radius: 4px; padding: 18px 22px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr auto; }
+.v0 .h { display: flex; gap: 10px; align-items: center; font-size: 17px; }
+.v0 .act { font-size: 11px; letter-spacing: .06em; color: var(--ok); background: var(--okbg); padding: 2px 8px; border: 1px solid #cfe7d8; }
+.v0 .code { font-size: 12px; letter-spacing: .1em; color: var(--teal); text-transform: uppercase; margin: 6px 0; }
+.v0 .d { font-size: 13px; color: var(--ink2); }
+.v0 .f { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #f0f2f5; margin-top: 12px; padding-top: 14px; }
+.v0 .f small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); }
+.v0 .f b { font-weight: 400; font-size: 14px; } .v0 .f div:first-child b { font-size: 18px; }
+.v0 .ed { align-self: start; border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 8px 12px; font: inherit; font-size: 13px; color: var(--ink2); }
+/* A. Bảng: cùng 4 trường cho mọi mục → cột, đọc dọc so sánh được */
+.va table { width: 100%; border-collapse: collapse; }
+.va th { text-align: left; font-size: 12px; font-weight: 500; color: var(--ink3); padding: 0 12px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.va td { padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.va tr:hover td { background: var(--soft); }
+.va .n { font-weight: 600; } .va .n small { display: block; font-weight: 400; color: var(--ink3); font-size: 13px; max-width: 46ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.va .v { font-weight: 600; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; } .va .m { color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.va .ib { opacity: 0; } .va tr:hover .ib, .va .ib:focus-visible { opacity: 1; } @media (hover: none) { .va .ib { opacity: 1; } }
+/* B. Thẻ giá trị: một khối, tên + giá trị là hai điểm nhìn, phụ một dòng */
+.vb { display: grid; gap: 12px; }
+.vb .it { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 24px; align-items: center; padding: 18px 20px; border-radius: 14px; background: var(--soft); }
+.vb .it:hover { box-shadow: 0 0 0 1px var(--line), 0 6px 18px #0f27470f; background: #fff; }
+.vb .n { font-weight: 600; font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.vb .d { grid-column: 1; color: var(--ink2); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.vb .v { grid-row: 1 / span 2; grid-column: 2; text-align: right; font-size: 22px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vb .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--ink3); }
+.vb .meta span { white-space: nowrap; } .vb .meta b { font-weight: 500; color: var(--ink2); }
+.vb .ib { grid-row: 1 / span 2; grid-column: 3; }
+/* C. Bento: 2 cột, giá trị lớn, đơn vị gom một lần ở đầu */
+.vc .own { font-size: 13px; color: var(--ink3); margin: -8px 0 16px; } .vc .own b { color: var(--ink2); font-weight: 500; }
+.vc .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.vc .it { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+.vc .it:hover { border-color: #c9d3de; }
+.vc .v { font-size: 26px; font-weight: 650; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.vc .n { font-weight: 600; } .vc .d { font-size: 13px; color: var(--ink2); }
+.vc .meta { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--ink3); } .vc .meta span { white-space: nowrap; }
+.vc .ib { position: absolute; top: 12px; right: 12px; }
+@media (max-width: 760px) { .pl { padding: 16px; } .va th:nth-child(3), .va td:nth-child(3), .va th:nth-child(4), .va td:nth-child(4), .va th:nth-child(5), .va td:nth-child(5) { display: none; }   /* điện thoại: giữ tên + giá trị + sửa */ .va td, .va th { padding-left: 6px; padding-right: 6px; } .va .n small { max-width: 22ch; } .vb .it { grid-template-columns: minmax(0, 1fr) auto; } .vb .v { grid-row: auto; grid-column: 1; text-align: left; } .vb .ib { grid-row: 1; grid-column: 2; } .v0 .f { grid-template-columns: 1fr 1fr; gap: 10px; } }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=e3b39182c0"></script>
+<div class="md-page">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">4 bản · cùng dữ liệu</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(36px,6vw,80px)">Danh sách chính sách</h1>
+    <p class="aw-lead">Danh sách bản ghi cùng dạng: tên, mô tả, một giá trị áp dụng và ba trường phụ. Bản cũ chia mỗi mục làm hai khối mờ nên mắt không biết nhìn đâu. Ba cách sửa: bảng, thẻ có giá trị nổi, bento.</p>
+    <p class="aw-lead" style="font-size:14px">Từ ảnh owner gửi trong phòng Hang uiux-giatbh (trang «Quản lý Chính sách Kế toán» của app nội bộ). Giữ màu chữ navy và nhãn xanh mòng két của app.</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+    <div class="seg" role="group" aria-label="Chọn bản"><button type="button" data-v="v0">Trước</button><button type="button" data-v="va" aria-pressed="true">Bảng</button><button type="button" data-v="vb">Thẻ giá trị</button><button type="button" data-v="vc">Bento</button></div>
+    <p class="why" id="why"></p>
+  </div>
+  <section class="pl" aria-label="Bản xem thử">
+    <div class="kick">Quản lý bất động sản</div><h3 class="ttl">Quản lý Chính sách Kế toán</h3>
+    <div id="out"></div>
+  </section>
+</div>
+</main>
+<script>
+// Các phần của pattern (sổ patterns.json trỏ tới các id này): v0 trước, va bảng, vb thẻ giá trị, vc bento.
+const OWN = 'Ban Kế toán Bất động sản';
+const P = [
+  { n: 'Ngưỡng vốn hóa thuê tài sản', d: 'Giá trị hiện tại tối thiểu của các khoản thanh toán thuê để hợp đồng phải ghi nhận ROU Asset & nợ thuê theo IFRS 16.', v: '≥ 500.000.000 ₫', from: '01/01/2024', rev: '30/06/2026', st: 'active' },
+  { n: 'Tỷ lệ chiết khấu biên đi vay (IBR)', d: 'Áp dụng khi lãi suất ngầm định trong hợp đồng thuê không xác định được, phân theo kỳ hạn hợp đồng.', v: '8,0–9,0 %/năm', from: '01/01/2026', rev: '15/07/2026', st: 'active' },
+  { n: 'Khấu hao tài sản quyền sử dụng (ROU)', d: 'Khấu hao đường thẳng trong thời hạn thuê hoặc thời gian sử dụng hữu ích, tùy giá trị nào ngắn hơn.', v: 'Đường thẳng', from: '01/01/2024', rev: '30/06/2026', st: 'active' },
+  { n: 'Miễn ghi nhận thuê ngắn hạn', d: 'Hợp đồng từ 12 tháng trở xuống, không có quyền chọn mua: chi phí thuê ghi thẳng vào P&L thay vì vốn hóa.', v: '≤ 12 tháng', from: '01/01/2024', rev: '30/06/2026', st: 'active' },
+  { n: 'Miễn ghi nhận tài sản giá trị thấp', d: 'Tài sản thuê có giá trị mới dưới ngưỡng (thiết bị văn phòng, nội thất nhỏ) được miễn vốn hóa ROU.', v: '< 120.000.000 ₫', from: '01/01/2024', rev: '30/06/2026', st: 'draft' },
+];
+const E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const PEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const ed = (x) => `<button class="ib" type="button" title="Chỉnh sửa «${E(x.n)}»" aria-label="Chỉnh sửa ${E(x.n)}">${PEN}</button>`;
+const chip = (x) => (x.st === 'active' ? '' : '<span class="chip draft" title="Bản nháp: chưa áp dụng">Nháp</span>');   // chỉ hiện trạng thái khác thường
+const WHY = {
+  v0: 'Mỗi mục bị vạch mờ chia làm hai khối; 5 nhãn chữ hoa xanh; tên chữ thường; «ACTIVE» và «Chỉnh sửa» lặp ở mọi dòng.',
+  va: 'Mọi mục có cùng 4 ô → cột. So sánh dọc, đơn vị phụ trách lặp lại vẫn để cột để lọc được. Sửa = icon hiện khi rê.',
+  vb: 'Một mục = một khối nền nhạt. Hai điểm nhìn: tên (đậm) và giá trị (lớn, phải). Thông tin phụ gom một dòng xám.',
+  vc: 'Lưới 2 cột: giá trị lên đầu thẻ. Đơn vị phụ trách giống nhau → nói một lần ở đầu danh sách.',
+};
+const R = {
+  v0: () => '<div class="v0">' + P.map((x) => `<div class="it"><div><div class="h">${E(x.n)} <span class="act">${x.st === 'active' ? 'ACTIVE' : 'DRAFT'}</span></div><div class="code">${E(x.n.split(' ').slice(0, 3).join(' '))}</div><div class="d">${E(x.d)}</div></div><button class="ed" type="button">✎ Chỉnh sửa</button>
+    <div class="f"><div><small>Giá trị áp dụng</small><b>${E(x.v)}</b></div><div><small>Hiệu lực từ</small><b>${x.from}</b></div><div><small>Đơn vị phụ trách</small><b>${OWN}</b></div><div><small>Rà soát gần nhất</small><b>${x.rev}</b></div></div></div>`).join('') + '</div>',
+  va: () => `<div class="va"><table><thead><tr><th>Chính sách</th><th>Giá trị áp dụng</th><th>Hiệu lực từ</th><th>Rà soát</th><th>Phụ trách</th><th><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Sửa</span></th></tr></thead><tbody>`
+    + P.map((x) => `<tr><td class="n">${E(x.n)} ${chip(x)}<small title="${E(x.d)}">${E(x.d)}</small></td><td class="v">${E(x.v)}</td><td class="m">${x.from}</td><td class="m">${x.rev}</td><td class="m">Ban KT BĐS</td><td>${ed(x)}</td></tr>`).join('') + '</tbody></table></div>',
+  vb: () => `<div class="vb">${P.map((x) => `<div class="it"><div class="n">${E(x.n)} ${chip(x)}</div><div class="v">${E(x.v)}</div>${ed(x)}<div class="d" title="${E(x.d)}">${E(x.d)}</div><div class="meta"><span>Hiệu lực <b>${x.from}</b></span><span>Rà soát <b>${x.rev}</b></span><span>${OWN}</span></div></div>`).join('')}</div>`,
+  vc: () => `<div class="vc"><p class="own"><span>Phụ trách: <b>${OWN}</b></span><span style="margin-left:16px">${P.length} chính sách</span></p><div class="g">${P.map((x) => `<div class="it">${ed(x)}<div class="v">${E(x.v)}</div><div class="n">${E(x.n)} ${chip(x)}</div><div class="d">${E(x.d)}</div><div class="meta"><span>Hiệu lực ${x.from}</span><span>Rà soát ${x.rev}</span></div></div>`).join('')}</div></div>`,
+};
+const show = (v) => { document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v))); document.getElementById('out').innerHTML = R[v](); document.getElementById('why').textContent = WHY[v]; };
+document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) show(b.dataset.v); });
+show(new URLSearchParams(location.search).get('v') || 'va');
+</script>
+<script src="/search.js?v=e3b39182c0" defer></script><script src="/stats.js?v=e3b39182c0" defer></script>
+</body>
+</html>
