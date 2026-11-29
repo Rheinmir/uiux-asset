@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-11-24",
+  "built": "2026-11-29",
   "samples": 41438,
   "pages": 531,
   "viRatio": {
@@ -6755,6 +6755,74 @@
    "text_en": "List item meta: font size 11–14px"
   },
   {
+   "id": "LISTTITLE-LINES",
+   "scope": "el",
+   "roles": [
+    "list-item-title"
+   ],
+   "prop": "rendered lines",
+   "unit": "lines",
+   "sev": "warn",
+   "why": "More lines than this means the copy is doing the job of a longer element.",
+   "fix": "Give the title the row width first; shrink the row action to an icon before truncating the name.",
+   "basis": "corpus",
+   "limit": {
+    "max": 1
+   },
+   "evidence": {
+    "n": 922,
+    "p10": 1,
+    "p50": 1,
+    "p90": 1,
+    "sources": {
+     "patterns": 128,
+     "components": 24,
+     "namethatui": 6,
+     "halvo": 6,
+     "notebook": 6,
+     "signal": 6,
+     "topo": 6,
+     "ui-kits": 242,
+     "motion": 434,
+     "galaxy": 4,
+     "lucian": 60
+    }
+   },
+   "auto": true,
+   "text_vi": "Tiêu đề dòng danh sách: tối đa 1 dòng",
+   "text_en": "List item title: at most 1 lines"
+  },
+  {
+   "id": "LISTMETA-LINES",
+   "scope": "el",
+   "roles": [
+    "list-item-meta"
+   ],
+   "prop": "rendered lines",
+   "unit": "lines",
+   "sev": "warn",
+   "why": "More lines than this means the copy is doing the job of a longer element.",
+   "fix": "One fact per line; keep number + unit together (non-breaking space).",
+   "basis": "corpus",
+   "limit": {
+    "max": 2
+   },
+   "evidence": {
+    "n": 483,
+    "p10": 1,
+    "p50": 1,
+    "p90": 1,
+    "sources": {
+     "patterns": 139,
+     "ui-kits": 342,
+     "lucian": 2
+    }
+   },
+   "auto": true,
+   "text_vi": "Thông tin phụ dòng danh sách: tối đa 2 dòng",
+   "text_en": "List item meta: at most 2 lines"
+  },
+  {
    "id": "TIME-FONTSIZE",
    "scope": "el",
    "roles": [
@@ -9018,6 +9086,76 @@
    "q": "Nhóm thông tin ≤ 7 mục mỗi nhóm (Miller)?",
    "text_vi": "Nhóm thông tin ≤ 7 mục mỗi nhóm (Miller)?",
    "text_en": "Groups of ≤ 7 items (Miller’s law)?"
+  },
+  {
+   "id": "MAN-ONE-SIGNAL",
+   "scope": "manual",
+   "sev": "warn",
+   "cite": "FB Xóm Làm AI 29/11: so 7 bản app iOS (owner audit)",
+   "auto": false,
+   "q": "Một sự thật một tín hiệu: «trễ 2 ngày» không lặp bằng chip màu + chữ + thanh màu cùng lúc?",
+   "text_vi": "Một sự thật một tín hiệu: «trễ 2 ngày» không lặp bằng chip màu + chữ + thanh màu cùng lúc?",
+   "text_en": "One fact, one signal: «2 days late» is not repeated as a coloured badge + text + coloured bar?"
+  },
+  {
+   "id": "MAN-NOBREAK-VALUE",
+   "scope": "manual",
+   "sev": "warn",
+   "cite": "FB Xóm Làm AI 29/11: so 7 bản app iOS (owner audit)",
+   "auto": false,
+   "q": "Số và đơn vị không tách dòng («2 ngày», «45 phút»): dùng khoảng trắng không ngắt?",
+   "text_vi": "Số và đơn vị không tách dòng («2 ngày», «45 phút»): dùng khoảng trắng không ngắt?",
+   "text_en": "Number and unit never split across lines («2 days», «45 min»): non-breaking space?"
+  },
+  {
+   "id": "MAN-NO-HYPHEN-BUTTON",
+   "scope": "manual",
+   "sev": "warn",
+   "cite": "FB Xóm Làm AI 29/11: so 7 bản app iOS (owner audit)",
+   "auto": false,
+   "q": "Nhãn nút không gạch nối, không gãy chữ («Wa-ter»): nút đủ rộng hoặc thành icon + tooltip?",
+   "text_vi": "Nhãn nút không gạch nối, không gãy chữ («Wa-ter»): nút đủ rộng hoặc thành icon + tooltip?",
+   "text_en": "Button labels never hyphenate or break a word («Wa-ter»): wide enough, or an icon with a tooltip?"
+  },
+  {
+   "id": "MAN-NAME-FIRST",
+   "scope": "manual",
+   "sev": "warn",
+   "cite": "FB Xóm Làm AI 29/11: so 7 bản app iOS (owner audit)",
+   "auto": false,
+   "q": "Tên chính của dòng có chỗ trước nút: không cắt «…» tên khi nút còn to; thu nút thành icon trước?",
+   "text_vi": "Tên chính của dòng có chỗ trước nút: không cắt «…» tên khi nút còn to; thu nút thành icon trước?",
+   "text_en": "The row name gets space before the action: never truncate the name while a wide button sits beside it; shrink the button to an icon first?"
+  },
+  {
+   "id": "MAN-ROW-ONE-TARGET",
+   "scope": "manual",
+   "sev": "warn",
+   "cite": "FB Xóm Làm AI 29/11: so 7 bản app iOS (owner audit)",
+   "auto": false,
+   "q": "Dòng có nút hành động thì vùng bấm rõ: không vừa nút vừa mũi tên › mở chi tiết mà không tách vùng?",
+   "text_vi": "Dòng có nút hành động thì vùng bấm rõ: không vừa nút vừa mũi tên › mở chi tiết mà không tách vùng?",
+   "text_en": "A row with an inline action has clear targets: not an action button and a › detail chevron sharing one row without separate hit areas?"
+  },
+  {
+   "id": "MAN-SAFE-AREA",
+   "scope": "manual",
+   "sev": "warn",
+   "cite": "FB Xóm Làm AI 29/11: so 7 bản app iOS (owner audit)",
+   "auto": false,
+   "q": "Dòng cuối không nằm dưới thanh home / thanh tab / nút nổi: đệm đáy theo safe-area?",
+   "text_vi": "Dòng cuối không nằm dưới thanh home / thanh tab / nút nổi: đệm đáy theo safe-area?",
+   "text_en": "The last row never sits under the home indicator, tab bar or a floating button: bottom padding follows the safe area?"
+  },
+  {
+   "id": "MAN-OBJECT-ICON",
+   "scope": "manual",
+   "sev": "warn",
+   "cite": "FB Xóm Làm AI 29/11: so 7 bản app iOS (owner audit)",
+   "auto": false,
+   "q": "Chữ viết tắt (BF, MD) chỉ dùng cho người; đồ vật, cây, tệp dùng icon hoặc ảnh?",
+   "text_vi": "Chữ viết tắt (BF, MD) chỉ dùng cho người; đồ vật, cây, tệp dùng icon hoặc ảnh?",
+   "text_en": "Initials (BF, MD) only for people; objects, plants, files get an icon or photo?"
   }
  ]
 }
