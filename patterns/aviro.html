@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aviro · đặt vé máy bay — uiux-asset</title>
+<meta name="description" content="Dựng lại từ reel «Flight booking dashboard» (Aviro): bảng điều khiển đặt vé tông xanh rêu + vàng mù tạt, bản đồ chấm có đường bay, danh sách chuyến, và trang Giao diện đổi bảng màu toàn app ngay lập tức. HTML + CSS + JS thuần.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=e6e9a739de">
+<style>
+.av-page { width: 100%; max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+/* Sân khấu riêng, không theo theme site. Ba biến bảng màu: --p (primary), --s (secondary), --t (tint). */
+.av { --p: #d4a52c; --s: #3f5a4c; --t: #e6ebe6; --card: #f7f9f7; --ink: #1f2622; --ink2: #5d6862; --ink3: #8b958f; --line: #dde3de; --r: 22px;
+  --on-s: #f3f6f3; --on-s2: color-mix(in srgb, var(--on-s) 62%, var(--s));
+  font-family: Urbanist, "Avenir Next", "Segoe UI", system-ui, sans-serif; font-weight: 500; color: var(--ink); background: var(--t); border-radius: 26px; overflow: hidden;
+  display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 760px; transition: background .5s, color .5s; position: relative; }
+.av[data-mode="dark"] { --t: #151a18; --card: #1d2421; --ink: #eef2ef; --ink2: #a9b4ae; --ink3: #76817b; --line: #2b3430; }
+.av *, .av *::before, .av *::after { box-sizing: border-box; transition: background-color .5s, border-color .5s, color .5s, fill .5s, stroke .5s; }
+:where(.av) button { font: inherit; color: inherit; cursor: pointer; }
+.av .cap { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; font-size: 12px; }
+/* thanh bên */
+.av-side { background: var(--s); color: var(--on-s); padding: 14px 0 18px; display: flex; flex-direction: column; gap: 18px; }
+.av-tools { display: flex; justify-content: space-between; padding: 0 14px; }
+.av-tools span { display: flex; gap: 6px; }
+.av-ico { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--on-s) 12%, transparent); border: 0; position: relative; }
+.av-ico svg { width: 14px; height: 14px; }
+.av-ico em { position: absolute; top: -4px; right: -4px; background: var(--p); color: var(--ink); font: 700 9px/14px system-ui; min-width: 14px; border-radius: 7px; font-style: normal; }
+.av-me { text-align: center; display: grid; justify-items: center; gap: 4px; }
+.av-me i { width: 62px; height: 62px; border-radius: 50%; border: 2px solid var(--p); display: grid; place-items: center; background: color-mix(in srgb, var(--on-s) 85%, var(--p)); color: var(--s); font: 700 20px/1 inherit; font-style: normal; margin-bottom: 6px; }
+.av-me b { font-size: 15px; letter-spacing: .06em; }
+.av-me small { font-size: 11px; color: var(--on-s2); }
+.av-me u { text-decoration: none; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--on-s) 14%, transparent); color: var(--p); margin-top: 4px; }
+.av-nav { display: flex; flex-direction: column; gap: 2px; padding-right: 0; }
+.av-nav button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 11px 20px; margin-left: 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; border-radius: 16px 0 0 16px; position: relative; color: var(--on-s); }
+.av-nav button svg { width: 15px; height: 15px; color: var(--p); flex: none; }
+.av-nav button[aria-current="page"] { background: var(--t); color: var(--ink); }
+.av-nav button[aria-current="page"]::before, .av-nav button[aria-current="page"]::after { content: ""; position: absolute; right: 0; width: 16px; height: 16px; background: radial-gradient(circle at 0 0, transparent 15.5px, var(--t) 16px); }
+.av-nav button[aria-current="page"]::before { top: -16px; transform: scaleY(-1); }
+.av-nav button[aria-current="page"]::after { bottom: -16px; }
+.av-nav button:focus-visible { outline: 2px solid var(--p); outline-offset: -2px; }
+.av-circle { padding: 0 20px; margin-top: auto; }
+.av-circle p { color: var(--p); font-size: 10px; margin: 0 0 8px; }
+.av-circle div { display: flex; }
+.av-circle i { width: 28px; height: 26px; border-radius: 50%; border: 2px solid var(--s); margin-left: -6px; font: 700 10px/22px inherit; font-style: normal; text-align: center; color: var(--s); }
+.av-circle i:first-child { margin-left: 0; }
+/* vùng chính */
+.av-main { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.av-search { background: var(--card); border-radius: var(--r); padding: 12px; display: grid; grid-template-columns: 2.1fr 1fr 1fr; gap: 10px; box-shadow: 0 6px 24px -14px rgb(0 0 0 / .25); }
+.av-field { height: 40px; border-radius: 99px; background: color-mix(in srgb, var(--t) 70%, var(--card)); display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 12px; font-weight: 600; min-width: 0; white-space: nowrap; }
+.av-field svg { width: 14px; height: 14px; color: var(--ink2); flex: none; }
+.av-route { display: grid; grid-template-columns: 1fr auto 1fr; padding: 0; }
+.av-route > span { display: flex; gap: 8px; align-items: center; padding: 0 14px; overflow: hidden; }
+.av-swap { width: 30px; height: 30px; border-radius: 50%; background: var(--s); color: var(--on-s); display: grid; place-items: center; border: 0; }
+.av-swap svg { color: inherit !important; }
+.av-trip { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; }
+.av-trip button { all: unset; cursor: pointer; text-align: center; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; height: 34px; line-height: 34px; border-radius: 99px; }
+.av-trip button[aria-pressed="true"] { background: var(--s); color: var(--on-s); }
+.av-go { border: 0; border-radius: 99px; background: var(--p); color: var(--ink); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 8px 18px -8px var(--p); }
+.av[data-mode="dark"] .av-go { color: #141816; }
+.av-hd { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.av-hd h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.av-hd p { margin: 2px 0 0; font-size: 12px; color: var(--ink2); }
+.av-pill { border: 1px solid var(--line); background: var(--card); border-radius: 99px; height: 32px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.av-pill.is-s { background: var(--s); color: var(--on-s); border-color: var(--s); }
+.av-pill svg { width: 13px; height: 13px; }
+.av-seg { display: inline-flex; background: var(--card); border-radius: 99px; padding: 3px; }
+.av-seg button { all: unset; cursor: pointer; padding: 0 13px; height: 28px; line-height: 28px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.av-seg button[aria-pressed="true"] { background: var(--s); color: var(--on-s); }
+.av-seg button:focus-visible, .av-trip button:focus-visible, .av-chip:focus-visible { outline: 2px solid var(--p); outline-offset: 2px; }
+.av-screen { display: none; flex-direction: column; gap: 16px; animation: av-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+.av-screen.is-on { display: flex; }
+@keyframes av-in { from { opacity: 0; transform: translateY(14px); } }
+/* dashboard */
+.av-dash { display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px; }
+.av-next { background: var(--s); color: var(--on-s); border-radius: var(--r); padding: 18px 20px 16px; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; min-height: 360px; }
+.av-next .top { display: flex; justify-content: space-between; color: var(--p); font-size: 10px; }
+.av-next .top span:last-child { color: var(--on-s); text-transform: none; letter-spacing: 0; font-weight: 600; }
+.av-ft { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; }
+.av-ft small { display: block; font-size: 10px; color: var(--on-s2); letter-spacing: .08em; text-transform: uppercase; }
+.av-ft b { display: block; font-size: 34px; font-weight: 600; line-height: 1.05; }
+.av-ft span { font-size: 10px; color: var(--on-s2); }
+.av-ft div:last-child { text-align: right; }
+.av-days { text-align: center; }
+.av-days b { color: var(--p); font-size: 26px; }
+.av-days small { font-size: 9px; }
+.av-map { position: relative; flex: 1; min-height: 170px; }
+.av-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.av-dots .dot { fill: color-mix(in srgb, var(--on-s) 38%, var(--s)); }
+.av-arc { fill: none; stroke: var(--p); stroke-width: 1.6; stroke-dasharray: 400; stroke-dashoffset: 400; }
+.av-screen.is-on .av-arc { animation: av-draw 1.6s .3s cubic-bezier(.6, .1, .2, 1) forwards; }
+@keyframes av-draw { to { stroke-dashoffset: 0; } }
+.av-pin { fill: var(--p); }
+.av-pinl { fill: var(--on-s); font: 700 7px Urbanist, system-ui, sans-serif; letter-spacing: .06em; }
+.av-plane { fill: var(--p); offset-rotate: auto; }
+.av-meta { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 10px; align-items: end; border-top: 1px solid color-mix(in srgb, var(--on-s) 16%, transparent); padding-top: 12px; }
+.av-meta small { display: block; font-size: 9px; color: var(--on-s2); text-transform: uppercase; letter-spacing: .08em; }
+.av-meta b { font-size: 11px; font-weight: 600; }
+.av-meta button { border: 0; background: var(--p); color: #141816; border-radius: 99px; padding: 8px 14px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.av-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.av-tile { border-radius: var(--r); background: var(--card); padding: 14px; display: flex; flex-direction: column; gap: 6px; min-height: 170px; overflow: hidden; position: relative; }
+.av-tile.is-s { background: var(--s); color: var(--on-s); }
+.av-tile header { display: flex; align-items: center; gap: 8px; font-size: 10px; }
+.av-tile header i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--p) 22%, transparent); color: var(--p); }
+.av-tile header i svg { width: 12px; height: 12px; }
+.av-tile > b { font-size: 22px; font-weight: 600; }
+.av-tile svg.spark { position: absolute; left: 0; right: 0; bottom: 30px; width: 100%; height: 70px; }
+.av-tile .area { fill: color-mix(in srgb, var(--p) 35%, transparent); }
+.av-tile .line { fill: none; stroke: var(--p); stroke-width: 1.6; }
+.av-tile.is-s .area { fill: color-mix(in srgb, var(--p) 45%, var(--s)); }
+.av-tile footer { margin-top: auto; display: flex; justify-content: space-between; font-size: 11px; position: relative; }
+.av-tile footer a { color: var(--p); text-decoration: none; font-weight: 600; }
+.av-down { background: #f6dcdc; color: #b23b3b; border-radius: 99px; padding: 1px 7px; font-weight: 700; margin-right: 6px; font-size: 10px; }
+.av-tile .grow { transform-origin: bottom; animation: av-grow 1s .2s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes av-grow { from { transform: scaleY(0); } }
+/* kết quả */
+.av-res { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; }
+.av-dates { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--card); border-radius: 99px; padding: 5px; }
+.av-dates button { all: unset; cursor: pointer; text-align: center; border-radius: 99px; padding: 7px 0; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
+.av-dates button b { display: block; font-size: 13px; color: var(--ink); letter-spacing: 0; }
+.av-dates button.lo b { color: color-mix(in srgb, var(--s) 70%, #2a9d4f); }
+.av-dates button[aria-pressed="true"] { background: var(--s); color: var(--on-s); }
+.av-dates button[aria-pressed="true"] b { color: var(--on-s); }
+.av-list { background: var(--card); border-radius: var(--r); overflow: hidden; }
+.av-row { display: grid; grid-template-columns: 80px 1fr 1.2fr 1fr auto; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); animation: av-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+.av-row:last-child { border-bottom: 0; }
+.av-air { text-align: center; font-size: 10px; font-weight: 600; display: grid; justify-items: center; gap: 3px; }
+.av-air svg { width: 22px; height: 22px; color: var(--ink2); }
+.av-row b { font-size: 17px; font-weight: 600; display: block; }
+.av-row small { font-size: 11px; color: var(--ink2); }
+.av-dur { text-align: center; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
+.av-dur strong { display: block; color: color-mix(in srgb, var(--p) 75%, var(--ink)); font-size: 12px; }
+.av-buy { text-align: right; display: grid; justify-items: end; gap: 6px; }
+.av-buy b { font-size: 15px; }
+.av-buy em { font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .08em; color: #2a8a4f; background: #dff1e5; border-radius: 99px; padding: 2px 7px; margin-right: 6px; }
+.av-buy button { border: 0; border-radius: 99px; background: var(--p); color: #141816; font-size: 10px; font-weight: 700; letter-spacing: .08em; padding: 7px 14px; text-transform: uppercase; }
+.av-panel { background: var(--s); color: var(--on-s); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 12px; align-self: start; position: sticky; top: 0; }
+.av-panel .ft { display: flex; justify-content: space-between; align-items: end; }
+.av-panel .ft small { display: block; font-size: 9px; color: var(--on-s2); letter-spacing: .08em; text-transform: uppercase; }
+.av-panel .ft b { font-size: 20px; font-weight: 600; }
+.av-panel .ft span { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--on-s2); padding-bottom: 4px; }
+.av-panel .mini { height: 90px; position: relative; }
+.av-stops { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; background: color-mix(in srgb, var(--on-s) 9%, transparent); border-radius: 14px; padding: 10px; }
+.av-stops button { all: unset; cursor: pointer; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 6px; border-radius: 8px; }
+.av-stops button sup { color: var(--on-s2); }
+.av-stops button[aria-pressed="true"] { background: color-mix(in srgb, var(--on-s) 18%, transparent); }
+.av-price label { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--on-s2); }
+.av-price input { width: 100%; accent-color: var(--p); }
+.av-price div { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; }
+.av-price div span { background: var(--p); color: #141816; border-radius: 99px; padding: 2px 8px; }
+/* cài đặt › giao diện */
+.av-set { background: var(--card); border-radius: var(--r); padding: 20px 22px; display: flex; flex-direction: column; }
+.av-set h3 { margin: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+.av-set > p { margin: 3px 0 10px; font-size: 12px; color: var(--ink2); }
+.av-opt { display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.av-opt dt { font-size: 14px; font-weight: 600; }
+.av-opt dt small { display: block; font-size: 11px; font-weight: 400; color: var(--ink2); margin-top: 2px; }
+.av-opt dd { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.av-chip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); border-radius: 99px; padding: 5px 14px 5px 6px; font-size: 13px; }
+.av-chip i { display: flex; }
+.av-chip i u { width: 20px; height: 20px; border-radius: 50%; display: block; }
+.av-chip i u + u { margin-left: -6px; box-shadow: 0 0 0 2px var(--card); }
+.av-chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 6px 16px -10px rgb(0 0 0 / .5); }
+.av-hex { display: flex; align-items: center; gap: 10px; font: 500 12px ui-monospace, Menlo, monospace; }
+.av-hex span { background: color-mix(in srgb, var(--t) 70%, var(--card)); border-radius: 99px; padding: 7px 14px; }
+.av-hex i { width: 30px; height: 30px; border-radius: 50%; display: block; }
+.av-prev { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.av-prev .mock { border-radius: 18px; background: var(--s); color: var(--on-s); padding: 14px; display: grid; gap: 10px; }
+.av-prev .mock .ft { display: flex; justify-content: space-between; font-weight: 700; }
+.av-prev .bars { display: flex; align-items: end; gap: 5px; height: 54px; }
+.av-prev .bars i { flex: 1; background: color-mix(in srgb, var(--on-s) 30%, var(--s)); border-radius: 5px 5px 2px 2px; }
+.av-prev .bars i.hi { background: var(--p); }
+.av-prev .mock button { border: 0; background: var(--p); color: #141816; border-radius: 99px; padding: 7px; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+.av-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--ink2); font-size: 13px; flex-wrap: wrap; }
+/* điện thoại: thanh bên thành thanh trên, lưới thành một cột */
+@media (max-width: 860px) {
+  .av { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .av-side { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px; gap: 10px; }
+  .av-tools, .av-circle, .av-me small, .av-me u { display: none; }
+  .av-me { display: flex; gap: 10px; align-items: center; }
+  .av-me i { width: 36px; height: 36px; font-size: 13px; margin: 0; }
+  .av-nav { flex-direction: row; width: 100%; overflow-x: auto; gap: 4px; }
+  .av-nav button { margin: 0; border-radius: 99px; padding: 9px 12px; font-size: 10px; flex: none; }
+  .av-nav button[aria-current="page"]::before, .av-nav button[aria-current="page"]::after { display: none; }
+  .av-main { padding: 12px; }
+  .av-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .av-route { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .av-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .av-tile { min-height: 150px; }
+  .av-tile > b { font-size: 18px; }
+  .av-route, .av-trip { grid-column: 1 / -1; }
+  .av-dash, .av-res, .av-prev { grid-template-columns: minmax(0, 1fr); }
+  .av-go { grid-column: 1 / -1; height: 42px; }
+  .av-next { min-height: 330px; }
+  .av-ft b { font-size: 26px; }
+  .av-meta { grid-template-columns: repeat(3, 1fr); }
+  .av-meta button { grid-column: 1 / -1; }
+  .av-row { grid-template-columns: 1fr 1fr auto; padding: 12px; }
+  .av-air, .av-row > div:nth-child(4) { display: none; }
+  .av-dates { grid-template-columns: repeat(7, minmax(46px, 1fr)); overflow-x: auto; }
+  .av-panel { position: static; }
+  .av-opt { grid-template-columns: 1fr; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .av *, .av-screen, .av-row { animation: none !important; transition: none !important; } .av-arc { stroke-dashoffset: 0; } .av-plane { display: none; } }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=e6e9a739de"></script>
+<div class="av-page">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">Màn hình · dashboard</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(40px,7vw,96px)">Aviro · đặt vé máy bay</h1>
+    <p class="aw-lead">Bảng điều khiển đặt vé: thanh bên xanh rêu có tab «khoét» vào nền, thẻ chuyến kế tiếp với bản đồ chấm và đường bay tự vẽ, danh sách chuyến có thanh ngày + bảng lọc. Trang Giao diện đổi bảng màu, toàn app đổi theo ngay.</p>
+    <p class="aw-lead" style="font-size:14px">Dựng lại từ reel Facebook «Flight booking dashboard» (mẫu Aviro của Code &amp; Chill). Số liệu, tên hãng và 5 bảng màu chép từ khung hình. Bản đồ chấm là bản thô kit tự vẽ. HTML + CSS + JS thuần, ba biến màu --p --s --t.</p>
+  </div>
+  <section class="av" id="av" data-mode="light" aria-label="Aviro: bảng điều khiển đặt vé máy bay">
+    <aside class="av-side">
+      <div class="av-tools"><button class="av-ico" type="button" aria-label="Thu thanh bên"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><span><button class="av-ico" type="button" aria-label="Tìm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button class="av-ico" type="button" id="av-moon" aria-label="Đổi sáng / tối"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button><button class="av-ico" type="button" aria-label="Thông báo: 2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><em>2</em></button></span></div>
+      <div class="av-me"><i>LH</i><b>LEILA HADDAD</b><small>leila.haddad@aviro.app</small><u>☆ GOLD · 57%</u></div>
+      <nav class="av-nav" aria-label="Aviro">
+        <button type="button" data-go="dash" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/></svg>Dashboard</button>
+        <button type="button" data-go="flights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16l20-6-3-2-7 2-6-5-2 1 4 6-4 1-2-1-1 1z"/></svg>Flights</button>
+        <button type="button" data-go="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Wallet</button>
+        <button type="button" data-go="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Reports</button>
+        <button type="button" data-go="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v9h9A9 9 0 1 1 12 3z"/></svg>Statistics</button>
+        <button type="button" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Settings</button>
+      </nav>
+      <div class="av-circle"><p class="cap">Travel circle</p><div><i style="background:#f1d7b8">AM</i><i style="background:#cfe0d6">JR</i><i style="background:#e9c9cf">SK</i><i style="background:var(--p)">+3</i></div></div>
+    </aside>
+    <div class="av-main">
+      <form class="av-search" onsubmit="return false" aria-label="Tìm chuyến bay">
+        <div class="av-field av-route"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><b id="av-from">London (LHR)</b></span><button class="av-swap" type="button" id="av-swap" aria-label="Đổi chiều"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><b id="av-to">Mumbai (BOM)</b></span></div>
+        <div class="av-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>18 DEC 2026</div>
+        <div class="av-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>2 TRAVELLERS</div>
+        <div class="av-field av-trip"><button type="button" aria-pressed="true">One way</button><button type="button" aria-pressed="false">Round trip</button><button type="button" aria-pressed="false">Multi city</button></div>
+        <div class="av-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4v12h12M9 16v4M15 16v4"/></svg>ECONOMY</div>
+        <button class="av-go" type="button" data-go="flights">Search</button>
+      </form>
+
+      <!-- 1. Dashboard -->
+      <div class="av-screen is-on" data-screen="dash">
+        <div class="av-hd"><div><h2>Dashboard</h2><p>Good morning, Leila. Dhaka is in 18 days.</p></div><span style="display:flex;gap:8px"><button class="av-pill" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/></svg>Top up</button><button class="av-pill is-s" type="button" data-go="flights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16l20-6-3-2-7 2-6-5-2 1 4 6-4 1-2-1-1 1z"/></svg>Find flights</button></span></div>
+        <div class="av-dash">
+          <article class="av-next">
+            <div class="top cap"><span>Next flight</span><span>☼ Solenne Air</span></div>
+            <div class="av-ft"><div><small>From</small><b>LHR</b><span>London · 21:15</span></div><div class="av-days"><b>18</b><small class="cap" style="display:block;color:var(--on-s)">Days to go</small></div><div><small>To</small><b>DAC</b><span>Dhaka · 07:21</span></div></div>
+            <div class="av-map"><svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="av-dots"></svg></div>
+            <div class="av-meta"><div><small>Date</small><b>Sat 12 Dec</b></div><div><small>Flight</small><b>SN 607</b></div><div><small>Stopover</small><b>10h · Doha</b></div><div><small>Class</small><b>Economy</b></div><div><small>Ref</small><b>CPD8NB</b></div><button type="button">View trip →</button></div>
+          </article>
+          <div class="av-tiles">
+            <article class="av-tile is-s"><header class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/></svg></i>Wallet</header><b>£2,486.40</b><svg class="spark grow" viewBox="0 0 160 70" preserveAspectRatio="none"><path class="area" d="M0 60 C20 52 30 40 48 46 S80 20 100 30 S135 50 160 22 V70 H0z"/><path class="line" d="M0 60 C20 52 30 40 48 46 S80 20 100 30 S135 50 160 22"/></svg><footer><span>Ready to spend</span><a href="#av">Top up</a></footer></article>
+            <article class="av-tile"><header class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18"/></svg></i>Miles 2026</header><b>32,230</b><svg class="spark grow" viewBox="0 0 160 70" preserveAspectRatio="none"><path class="area" d="M0 10 C12 10 14 66 30 66 S46 20 60 30 S74 66 88 60 S104 26 116 30 S134 50 160 46 V70 H0z"/><path class="line" d="M0 10 C12 10 14 66 30 66 S46 20 60 30 S74 66 88 60 S104 26 116 30 S134 50 160 46"/></svg><footer><span><span class="av-down">↓ 24%</span>vs last year</span></footer></article>
+            <article class="av-tile"><header class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16l20-6-3-2-7 2-6-5-2 1 4 6-4 1-2-1-1 1z"/></svg></i>Flights</header><b>17</b><svg class="spark grow" viewBox="0 0 160 70" preserveAspectRatio="none"><path class="area" d="M0 50 C20 50 26 24 44 30 S70 60 92 44 S130 18 160 26 V70 H0z"/><path class="line" d="M0 50 C20 50 26 24 44 30 S70 60 92 44 S130 18 160 26"/></svg><footer><span>9 hours this year</span></footer></article>
+            <article class="av-tile"><header class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg></i>CO₂ this year</header><b>7.7 t</b><svg class="spark grow" viewBox="0 0 160 70" preserveAspectRatio="none"><path class="area" d="M0 40 C16 66 28 66 40 40 S60 10 76 40 S100 66 116 40 S140 14 160 36 V70 H0z"/><path class="line" d="M0 40 C16 66 28 66 40 40 S60 10 76 40 S100 66 116 40 S140 14 160 36"/></svg><footer><span>Below your goal</span></footer></article>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Kết quả -->
+      <div class="av-screen" data-screen="flights">
+        <div class="av-hd"><div><h2>Result (<span id="av-n">20</span>)</h2><p>London → Mumbai · Fri 18 Dec · 2 travellers · Economy</p></div><span class="av-seg"><button type="button" aria-pressed="true">Search</button><button type="button" aria-pressed="false">My trips</button><button type="button" aria-pressed="false">Price alerts</button></span></div>
+        <div class="av-res">
+          <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+            <div class="av-dates" id="av-dates"></div>
+            <div class="av-list" id="av-list"></div>
+          </div>
+          <aside class="av-panel" aria-label="Bộ lọc">
+            <div class="ft"><div><small>From</small><b>LHR</b></div><span id="av-stoplab">All flights</span><div style="text-align:right"><small>To</small><b>BOM</b></div></div>
+            <div class="mini"><svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="av-dots" style="position:absolute;inset:0;width:100%;height:100%"></svg></div>
+            <div class="av-stops" id="av-stops"><button type="button" data-s="0" aria-pressed="false">Non stop <sup>10</sup></button><button type="button" data-s="1" aria-pressed="false">One stop <sup>8</sup></button><button type="button" data-s="2" aria-pressed="false">More stop <sup>2</sup></button></div>
+            <div class="av-price"><label for="av-max">Price</label><input type="range" id="av-max" min="590" max="1390" step="10" value="1390"><div><span>£590</span><span id="av-maxv">£1,390</span></div></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- 3. Cài đặt › giao diện -->
+      <div class="av-screen" data-screen="settings">
+        <div class="av-hd"><div><h2>Settings</h2><p>Make Aviro yours: theme, colours, shape and motion.</p></div><span class="av-seg"><button type="button" aria-pressed="false">Profile</button><button type="button" aria-pressed="false">Travellers</button><button type="button" aria-pressed="true">Appearance</button></span></div>
+        <div class="av-set">
+          <h3>Appearance</h3><p>Changes apply straight away and are kept on this device.</p>
+          <dl style="margin:0">
+            <div class="av-opt"><dt>Theme<small>System follows your device</small></dt><dd><span class="av-seg" id="av-theme" style="background:color-mix(in srgb,var(--t) 70%,var(--card))"><button type="button" data-m="light" aria-pressed="true">Light</button><button type="button" data-m="dark" aria-pressed="false">Dark</button><button type="button" data-m="system" aria-pressed="false">System</button></span></dd></div>
+            <div class="av-opt"><dt>Palette<small>Primary, secondary and tint together</small></dt><dd id="av-pal"></dd></div>
+            <div class="av-opt"><dt>Primary<small>Buttons, active icons, focus ring</small></dt><dd class="av-hex"><span id="av-hp">#d4a52c</span><i style="background:var(--p)"></i></dd></div>
+            <div class="av-opt"><dt>Secondary<small>Sidebar, route panel, selected tabs</small></dt><dd class="av-hex"><span id="av-hs">#3f5a4c</span><i style="background:var(--s)"></i></dd></div>
+            <div class="av-opt"><dt>Preview<small>How the app looks with this palette</small></dt><dd style="display:block"><div class="av-prev"><div class="mock"><div class="ft"><span>LHR</span><span>✈</span><span>BOM</span></div><div class="bars"><i style="height:40%"></i><i style="height:60%"></i><i style="height:48%"></i><i class="hi" style="height:90%"></i><i style="height:55%"></i><i style="height:70%"></i></div><button type="button">BOOK NOW</button></div><div class="mock" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><div class="ft"><span>Wallet</span><span style="color:var(--p)">£2,486</span></div><div class="bars"><i style="height:30%;background:var(--line)"></i><i style="height:52%;background:var(--line)"></i><i class="hi" style="height:80%"></i><i style="height:44%;background:var(--line)"></i><i style="height:62%;background:var(--line)"></i><i style="height:36%;background:var(--line)"></i></div><button type="button" style="background:var(--s);color:var(--on-s)">TOP UP</button></div></div></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="av-foot"><span>Bấm thanh bên để đổi màn. Settings → Palette đổi màu cả app; nút trăng trên thanh bên đổi sáng / tối. Kết quả lọc theo số điểm dừng và giá.</span><span class="av-seg"><button type="button" data-go="dash" aria-pressed="false">Dashboard</button><button type="button" data-go="flights" aria-pressed="false">Flights</button><button type="button" data-go="settings" aria-pressed="false">Appearance</button></span></div>
+</div>
+</main>
+<script>
+(() => {
+const VARIANTS = [{ id: 'dashboard', vi: 'Dashboard' }, { id: 'results', vi: 'Kết quả chuyến' }, { id: 'appearance', vi: 'Giao diện' }];   // khớp patterns.json
+const av = document.getElementById('av'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// Bản đồ chấm: mặt nạ đất thô 40×18 (kit tự vẽ), mỗi ô 8 px.
+const LAND = [
+'........................................',
+'.......#######.......###..#######.......',
+'....###########....##.#############.....',
+'...#############..####################..',
+'....##########.....#####################',
+'.....#######......#######################',
+'......#####.......##..############.####.',
+'.......####......#######..#########.....',
+'........##......#########..######.#.....',
+'.........###....##########...####.......',
+'..........####...#######......##..#.....',
+'..........######..######.......#..##....',
+'...........#####...####...........###...',
+'...........####....###...........#####..',
+'............###.....#.............####..',
+'............##......................#...',
+'.............#..........................',
+'........................................'];
+const NS = 'http://www.w3.org/2000/svg';
+const drawMap = (svg, big) => {
+  let h = '';
+  LAND.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') h += `<circle class="dot" cx="${x * 8 + 4}" cy="${y * 8 + 4}" r="2.3"/>`; }));
+  // LHR ≈ (19,4) · DAC ≈ (30,9) · BOM ≈ (27,10)
+  const [a, b] = big ? [[156, 36], [244, 76]] : [[156, 36], [220, 84]];
+  const d = `M${a[0]} ${a[1]} Q${(a[0] + b[0]) / 2} ${Math.min(a[1], b[1]) - 34} ${b[0]} ${b[1]}`;
+  h += `<path class="av-arc" d="${d}"/><circle class="av-pin" cx="${a[0]}" cy="${a[1]}" r="3.5"/><circle class="av-pin" cx="${b[0]}" cy="${b[1]}" r="3.5"/>`;
+  h += `<text class="av-pinl" x="${a[0] - 14}" y="${a[1] + 13}">LONDON</text><text class="av-pinl" x="${b[0] - 12}" y="${b[1] + 13}">${big ? 'DHAKA' : 'MUMBAI'}</text>`;
+  h += `<path class="av-plane" d="M-5 -2 L5 0 L-5 2 L-3 0z" style="offset-path:path('${d}')"><animate attributeName="opacity" values="0;1;1;0" dur="6s" repeatCount="indefinite"/></path>`;
+  svg.innerHTML = h;
+  const pl = svg.querySelector('.av-plane');
+  if (pl && pl.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) pl.animate([{ offsetDistance: '0%' }, { offsetDistance: '100%' }], { duration: 6000, iterations: Infinity, easing: 'ease-in-out' });
+};
+$$('.av-dots').forEach((s, i) => drawMap(s, i === 0));
+// Màn
+const go = (k) => {
+  $$('.av-screen').forEach((s) => { const on = s.dataset.screen === k; if (on) { s.classList.remove('is-on'); void s.offsetWidth; } s.classList.toggle('is-on', on); });
+  $$('.av-nav button').forEach((b) => b.toggleAttribute('aria-current', false));
+  const nb = $$('.av-nav button').find((b) => b.dataset.go === k); if (nb) nb.setAttribute('aria-current', 'page');
+  $$('.av-foot [data-go]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.go === k));
+  if (k === 'flights') renderList();
+};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b && av.closest('.av-page').contains(b)) go(b.dataset.go); });
+$$('.av-trip button').forEach((b) => b.onclick = () => $$('.av-trip button').forEach((x) => x.setAttribute('aria-pressed', x === b)));
+$('#av-swap').onclick = () => { const f = $('#av-from'), t = $('#av-to'); [f.textContent, t.textContent] = [t.textContent, f.textContent]; };
+// Kết quả (chép từ khung hình)
+const DATES = [['Tue 15', 604], ['Wed 16', 553], ['Thu 17', 673], ['Fri 18', 599], ['Sat 19', 691], ['Sun 20', 674], ['Mon 21', 566]];
+let day = 3;
+const FL = [
+  ['Northvale', '17:40', '11h 30m', 1, 'DXB', '05:10', 764], ['Northvale', '11:40', '12h 46m', 1, 'FRA', '00:26', 747],
+  ['Zephra', '06:20', '17h 06m', 2, 'FRA · IST', '23:26', 599], ['Umbra Air', '13:10', '9h 18m', 0, '', '22:28', 932],
+  ['Corvia', '08:35', '9h 18m', 0, '', '03:53', 947], ['Zephra', '09:45', '9h 18m', 0, '', '19:03', 1026],
+  ['Corvia', '16:50', '9h 18m', 0, '', '01:08', 1051], ['Northvale', '22:05', '10h 55m', 1, 'DOH', '14:30', 870]];
+const LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></svg>';
+let stop = null;
+function renderList() {
+  $('#av-dates').innerHTML = DATES.map(([d, p], i) => `<button type="button" data-d="${i}" aria-pressed="${i === day}" class="${p < 570 ? 'lo' : ''}">${d}<b>£${p}</b></button>`).join('');
+  const max = +$('#av-max').value, cheap = Math.min(...FL.map((f) => f[6]));
+  const rows = FL.filter((f) => (stop === null || Math.min(f[3], 2) === stop) && f[6] <= max);
+  $('#av-n').textContent = rows.length;
+  $('#av-list').innerHTML = rows.map((f, i) => `<div class="av-row" style="animation-delay:${i * 45}ms"><div class="av-air">${LOGO}${f[0]}</div><div><b>LHR</b><small>${f[1]}</small></div><div class="av-dur">${f[0]}<strong>${f[2]}</strong>${f[3] ? f[3] + ' stop' + (f[3] > 1 ? 's' : '') + ' · ' + f[4] : 'Non-stop'}</div><div><b>BOM</b><small>${f[5]}${f[1] > f[5] ? '<sup>+1</sup>' : ''}</small></div><div class="av-buy"><b>${f[6] === cheap ? '<em>CHEAPEST</em>' : ''}£${f[6].toLocaleString('en-GB')}</b><button type="button">Book now</button></div></div>`).join('') || '<p style="padding:24px;color:var(--ink2);margin:0">No flight under this price.</p>';
+  $('#av-stoplab').textContent = stop === null ? 'All flights' : ['Non-stop', 'One stop', 'More stop'][stop];
+}
+$('#av-dates').onclick = (e) => { const b = e.target.closest('[data-d]'); if (b) { day = +b.dataset.d; renderList(); } };
+$('#av-stops').onclick = (e) => { const b = e.target.closest('[data-s]'); if (!b) return; stop = stop === +b.dataset.s ? null : +b.dataset.s; $$('#av-stops button').forEach((x) => x.setAttribute('aria-pressed', +x.dataset.s === stop)); renderList(); };
+$('#av-max').oninput = (e) => { $('#av-maxv').textContent = '£' + (+e.target.value).toLocaleString('en-GB'); renderList(); };
+// Bảng màu (chép từ khung hình: tên + primary/secondary của Brass & Pine và Harbour; ba bảng còn lại đọc màu từ chấm tròn)
+const PAL = [['Brass & Pine', '#d4a52c', '#3f5a4c', '#e6ebe6'], ['Harbour', '#e08a3c', '#2f4a66', '#e1e6ec'], ['Terracotta', '#c8643c', '#2f5a4c', '#ece6e1'], ['Runway', '#d8483a', '#34383e', '#e8e8e9'], ['Lagoon', '#2a9d8f', '#4a3a30', '#e4ece9']];
+const setPal = (i) => {
+  const [, p, s, t] = PAL[i];
+  av.style.setProperty('--p', p); av.style.setProperty('--s', s); av.dataset.mode === 'dark' ? av.style.removeProperty('--t') : av.style.setProperty('--t', t);
+  av.dataset.pal = i; $('#av-hp').textContent = p; $('#av-hs').textContent = s;
+  $$('#av-pal .av-chip').forEach((c, j) => c.setAttribute('aria-pressed', j === i));
+};
+$('#av-pal').innerHTML = PAL.map(([n, p, s]) => `<button type="button" class="av-chip" aria-pressed="false"><i><u style="background:${p}"></u><u style="background:${s}"></u></i>${n}</button>`).join('');
+$$('#av-pal .av-chip').forEach((c, i) => c.onclick = () => setPal(i));
+const setMode = (m) => {
+  const real = m === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : m;
+  av.dataset.mode = real; $$('#av-theme button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m)); setPal(+(av.dataset.pal || 0));
+};
+$$('#av-theme button').forEach((b) => b.onclick = () => setMode(b.dataset.m));
+$('#av-moon').onclick = () => setMode(av.dataset.mode === 'dark' ? 'light' : 'dark');
+setPal(0); renderList();
+})();
+</script>
+<script src="/search.js?v=e6e9a739de" defer></script><script src="/stats.js?v=e6e9a739de" defer></script>
+</body>
+</html>

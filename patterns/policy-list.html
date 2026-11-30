@@ -6,7 +6,7 @@
 <title>Danh sách chính sách — một mục một khối, giá trị là điểm nhìn — uiux-asset</title>
 <meta name="description" content="Danh sách bản ghi đồng dạng (chính sách kế toán): bản cũ chia mỗi mục làm hai khối mờ; ba cách sửa: bảng, thẻ giá trị nổi, bento. Cùng dữ liệu, cùng màu sản phẩm.">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
-<link rel="stylesheet" href="../aw.css?v=e3b39182c0">
+<link rel="stylesheet" href="../aw.css?v=e6e9a739de">
 <style>
 .md-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 /* khung sản phẩm: giữ màu app gốc (chữ navy, nhãn xanh mòng két), luôn nền sáng */
@@ -65,7 +65,7 @@
 </style>
 </head>
 <body>
-<main class="aw-wrap"><script src="../aw.js?v=e3b39182c0"></script>
+<main class="aw-wrap"><script src="../aw.js?v=e6e9a739de"></script>
 <div class="md-page">
   <div class="aw-sotd" style="padding-top:16px">
     <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">4 bản · cùng dữ liệu</span></p>
@@ -111,10 +111,11 @@ const R = {
   vb: () => `<div class="vb">${P.map((x) => `<div class="it"><div class="n">${E(x.n)} ${chip(x)}</div><div class="v">${E(x.v)}</div>${ed(x)}<div class="d" title="${E(x.d)}">${E(x.d)}</div><div class="meta"><span>Hiệu lực <b>${x.from}</b></span><span>Rà soát <b>${x.rev}</b></span><span>${OWN}</span></div></div>`).join('')}</div>`,
   vc: () => `<div class="vc"><p class="own"><span>Phụ trách: <b>${OWN}</b></span><span style="margin-left:16px">${P.length} chính sách</span></p><div class="g">${P.map((x) => `<div class="it">${ed(x)}<div class="v">${E(x.v)}</div><div class="n">${E(x.n)} ${chip(x)}</div><div class="d">${E(x.d)}</div><div class="meta"><span>Hiệu lực ${x.from}</span><span>Rà soát ${x.rev}</span></div></div>`).join('')}</div></div>`,
 };
+const VARIANTS = [{ id: 'v0', vi: 'Trước' }, { id: 'va', vi: 'Bảng' }, { id: 'vb', vi: 'Thẻ giá trị' }, { id: 'vc', vi: 'Bento' }];   // khớp patterns.json (test-patterns)
 const show = (v) => { document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v))); document.getElementById('out').innerHTML = R[v](); document.getElementById('why').textContent = WHY[v]; };
 document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) show(b.dataset.v); });
 show(new URLSearchParams(location.search).get('v') || 'va');
 </script>
-<script src="/search.js?v=e3b39182c0" defer></script><script src="/stats.js?v=e3b39182c0" defer></script>
+<script src="/search.js?v=e6e9a739de" defer></script><script src="/stats.js?v=e6e9a739de" defer></script>
 </body>
 </html>
