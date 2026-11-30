@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex · đồ thị plugin — uiux-asset</title>
+<meta name="description" content="Dựng lại từ reel «Codex, 110 plugins + skills»: bảng điều khiển tối kiểu terminal, danh sách plugin theo nhóm, bộ đếm, thanh tiến độ từng nhóm và đồ thị phát sáng, mỗi lần cài thêm một nút. Canvas + JS thuần.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=e3b39182c0">
+<style>
+.cx-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.cx-page a { color: inherit; }
+/* Sân khấu tối riêng, không theo theme của site. */
+.cx { --ink: #f1f1f3; --ink2: #b9b9c0; --ink3: #8a8a93; --ink4: #6c6c75; --line: #26262b; --bg: #0c0c0e; --panel: #121215;
+  position: relative; border-radius: 18px; background: var(--bg); color: var(--ink); overflow: hidden; border: 1px solid var(--line);
+  font: 400 13px/1.4 var(--aw-font); }
+.cx code, .cx .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.cx-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 18px 20px 12px; border-bottom: 1px solid var(--line); }
+.cx-logo { width: 40px; height: 40px; border-radius: 8px; background: #f4f4f6; color: #111; display: grid; place-items: center; font: 700 15px/1 ui-monospace, Menlo, monospace; flex: none; }
+.cx-title b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.cx-title b span { color: var(--ink4); font-weight: 500; margin: 0 6px; }
+.cx-title small { display: flex; gap: 8px; align-items: center; color: var(--ink3); font-size: 12px; margin-top: 2px; }
+.cx-title small i { width: 7px; height: 7px; border-radius: 50%; background: #f59f52; box-shadow: 0 0 8px #f59f52; }
+.cx-title small em { font-style: normal; color: #f59f52; font-weight: 600; }
+.cx-title small strong { color: var(--ink2); font-weight: 600; }
+.cx-stats { margin-left: auto; display: flex; gap: 18px; }
+.cx-stat { min-width: 70px; }
+.cx-stat span { display: block; font: 600 9px/1 ui-monospace, Menlo, monospace; letter-spacing: .14em; color: var(--ink4); text-transform: uppercase; }
+.cx-stat b { display: block; margin: 6px 0 5px; font-size: 18px; font-weight: 800; }
+.cx-stat b small { color: var(--ink4); font-size: 13px; font-weight: 600; }
+.cx-stat i { display: block; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.cx-stat i u { display: block; height: 100%; width: 0; background: var(--c, #f6c453); transition: width .3s; }
+.cx-groups { display: grid; grid-template-columns: 25fr 23fr 47fr 15fr; gap: 10px; padding: 10px 20px 12px; border-bottom: 1px solid var(--line); }
+.cx-grp header { display: flex; justify-content: space-between; font: 500 9.5px/1 ui-monospace, Menlo, monospace; color: var(--ink4); margin-bottom: 6px; white-space: nowrap; }
+.cx-grp header b { font-weight: 500; }
+.cx-grp.is-on header { color: var(--c); }
+.cx-grp div { display: flex; gap: 2px; height: 9px; }
+.cx-grp div i { flex: 1; border-radius: 1px; background: #1e1e22; transition: background .25s, box-shadow .25s; }
+.cx-grp div i.d { background: var(--c); }
+.cx-grp div i.a { background: #fff; box-shadow: 0 0 10px var(--c); }
+.cx-body { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 560px; }
+.cx-list { border-right: 1px solid var(--line); overflow: hidden; position: relative; }
+.cx-list > p { margin: 0; padding: 12px 18px 8px; font: 600 9.5px/1 ui-monospace, Menlo, monospace; letter-spacing: .14em; color: var(--ink4); text-transform: uppercase; }
+.cx-scroll { position: absolute; inset: 30px 0 0; overflow: hidden; }
+.cx-rows { transition: transform .35s cubic-bezier(.3,1.1,.5,1); }
+.cx-row { display: flex; align-items: center; gap: 9px; height: 22px; margin: 0 8px; padding: 0 10px; border-radius: 5px; border: 1px solid transparent; font: 500 11.5px/1 ui-monospace, Menlo, monospace; color: var(--ink2); white-space: nowrap; }
+.cx-row i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--c); flex: none; opacity: .55; }
+.cx-row small { color: var(--ink4); font-family: var(--aw-font); font-size: 10.5px; }
+.cx-row em { margin-left: auto; font-style: normal; font-size: 10px; color: var(--c); opacity: .7; }
+.cx-row.d { color: var(--ink); }
+.cx-row.d i { background: var(--c); opacity: 1; }
+.cx-row.a { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 30%, transparent); color: #fff; }
+.cx-row.g { margin-top: 6px; font: 700 12px/1 var(--aw-font); color: var(--ink); }
+.cx-row.g em { opacity: 1; font-family: ui-monospace, Menlo, monospace; }
+.cx-graph { position: relative; min-width: 0; }
+.cx-graph header { position: absolute; z-index: 2; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 10px 14px; font: 500 11px/1 ui-monospace, Menlo, monospace; color: var(--ink3); }
+.cx-graph header i { width: 8px; height: 8px; border-radius: 50%; }
+.cx-graph header b { color: var(--ink); font-weight: 600; margin-left: 6px; }
+.cx-graph header span { margin-left: auto; color: var(--c, #f6c453); }
+.cx-graph canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cx-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 10px 20px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink3); }
+.cx-foot button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink); font-weight: 600; }
+.cx-foot button:focus-visible { outline: 2px solid #f6c453; outline-offset: 2px; }
+@media (max-width: 860px) {
+  .cx-stats { margin-left: 0; width: 100%; justify-content: space-between; }
+  .cx-groups { grid-template-columns: 1fr 1fr; }
+  .cx-body { grid-template-columns: 1fr; grid-template-rows: 360px 230px; height: auto; }
+  .cx-graph { order: -1; border-bottom: 1px solid var(--line); }
+  .cx-list { border-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .cx-rows, .cx-grp div i, .cx-stat i u { transition: none; } }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=e3b39182c0"></script>
+<div class="cx-page">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">Màn hình · đồ thị</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(40px,7vw,96px)">Codex · đồ thị plugin</h1>
+    <p class="aw-lead">Bảng điều khiển kiểu terminal: danh sách plugin theo nhóm bên trái, đồ thị phát sáng bên phải. Mỗi nhịp cài thêm một mục: dòng sáng lên, thanh nhóm thêm một vạch, đồ thị mọc thêm một nút và nối vào cụm của nhóm.</p>
+    <p class="aw-lead" style="font-size:14px">Dựng lại từ reel Facebook «OpenAI Codex, 110 plugin và skill». Tên mục chép từ khung hình. Video dừng khi nhóm «numbers &amp; money» mới có 3/15 mục, nên nhóm này chỉ có 3 tên thật. Màu nhóm này kit tự chọn (video chưa hiện). Canvas + JS thuần.</p>
+  </div>
+  <section class="cx" id="cx" aria-label="Codex: 110 plugins và skills, đồ thị cài đặt">
+    <div class="cx-head">
+      <div class="cx-logo" aria-hidden="true">&gt;_</div>
+      <div class="cx-title"><b>CODEX<span>/</span>110 PLUGINS + SKILLS</b><small><i></i><em id="cx-state">Installing…</em> built by <strong>NVIDIA, Adobe, Stripe, Shopify, Figma</strong></small></div>
+      <div class="cx-stats">
+        <div class="cx-stat" style="--c:#f6c453"><span>Plugins</span><b id="cx-np">0 <small>/ 0</small></b><i><u id="cx-bp"></u></i></div>
+        <div class="cx-stat" style="--c:#f2687f"><span>Skills</span><b id="cx-ns">0 <small>/ 0</small></b><i><u id="cx-bs"></u></i></div>
+        <div class="cx-stat" style="--c:#f59f52"><span>Cost</span><b style="color:#f59f52">free</b><i><u style="width:100%"></u></i></div>
+        <div class="cx-stat" id="cx-nowbox"><span>Now</span><b id="cx-now">work</b><i><u id="cx-bn" style="width:30%"></u></i></div>
+      </div>
+    </div>
+    <div class="cx-groups" id="cx-groups"></div>
+    <div class="cx-body">
+      <div class="cx-list"><p>Plugins + skills</p><div class="cx-scroll"><div class="cx-rows" id="cx-rows"></div></div></div>
+      <div class="cx-graph" id="cx-graph"><header><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><b>graph view</b>~/codex/plugins<span id="cx-count">0 nodes · 0 links</span></header><canvas id="cx-canvas" aria-hidden="true"></canvas></div>
+    </div>
+    <div class="cx-foot"><span>Rê chuột lên đồ thị: nút gần con trỏ sáng lên. Bấm «Chạy lại» để cài lại từ đầu.</span><button type="button" id="cx-again">Chạy lại</button></div>
+  </section>
+</div>
+</main>
+<script>
+// Biến thể của pattern (sổ patterns.json trỏ tới các id này).
+const VARIANTS = [{ id: 'graph', vi: 'Đồ thị cài đặt' }];
+const G = [
+  { id: 'work', label: 'meetings & work', c: '#f6c453', items: [
+    ['gmail'], ['slack'], ['teams', 'Microsoft'], ['zoom'], ['notion'], ['outlook-email', 'Microsoft'], ['outlook-calendar', 'Microsoft'], ['google-calendar'], ['google-drive'],
+    ['sharepoint', 'Microsoft'], ['dropbox'], ['granola'], ['linear'], ['atlassian-rovo'], ['monday-com'], ['clickup'], ['airtable'],
+    ['notion-knowledge-capture', '', 's'], ['notion-meeting-intelligence', '', 's'], ['notion-research-documentation', '', 's'], ['notion-spec-to-implementation', '', 's'],
+    ['linear', '', 's'], ['transcribe', '', 's'], ['speech', '', 's'], ['pdf', '', 's']] },
+  { id: 'design', label: 'design & video', c: '#f59f52', items: [
+    ['figma', 'Figma'], ['canva'], ['adobe', 'Adobe'], ['product-design'], ['magicpath'], ['creative-production'], ['remotion'], ['higgsfield'], ['chatcut'], ['hyperframes'], ['lovable'], ['game-studio'],
+    ['figma', 'Figma', 's'], ['figma-use', '', 's'], ['figma-implement-design', '', 's'], ['figma-generate-design', '', 's'], ['figma-generate-library', '', 's'], ['figma-create-new-file', '', 's'],
+    ['figma-create-design-system-rules', '', 's'], ['figma-code-connect-components', '', 's'], ['imagegen', '', 's'], ['screenshot', '', 's'], ['hatch-pet', '', 's']] },
+  { id: 'code', label: 'code & ship', c: '#f2687f', items: [
+    ['github'], ['coderabbit'], ['codex-security'], ['aws-core'], ['vercel'], ['cloudflare'], ['supabase'], ['sentry'], ['circleci'], ['expo'], ['build-ios-apps'], ['build-macos-apps'], ['build-web-apps'],
+    ['test-android-apps'], ['temporal'], ['superpowers'], ['plugin-eval'], ['openai-developers'], ['twilio-developer-kit'], ['crowdstrike-falcon-foundry'], ['crowdstrike-falcon-fusion'], ['qodo'],
+    ['gh-address-comments', '', 's'], ['gh-fix-ci', '', 's'], ['vercel-deploy', '', 's'], ['cloudflare-deploy', '', 's'], ['sentry', '', 's'], ['openai-docs', '', 's'], ['netlify-deploy', '', 's'],
+    ['render-deploy', '', 's'], ['aspnet-core', '', 's'], ['chatgpt-apps', '', 's'], ['cli-creator', '', 's'], ['define-goal', '', 's'], ['jupyter-notebook', '', 's'], ['migrate-to-codex', '', 's'],
+    ['playwright', '', 's'], ['playwright-interactive', '', 's'], ['security-best-practices', '', 's'], ['security-ownership-map', '', 's'], ['security-threat-model', '', 's'], ['winui-app', '', 's'],
+    ['yeet', '', 's'], ['plugin-creator', '', 's'], ['skill-creator', '', 's'], ['skill-installer', '', 's']] },
+  { id: 'money', label: 'numbers & money', c: '#7fb8ff', items: [['shopify', 'Shopify'], ['stripe', 'Stripe'], ['posthog']] },
+];
+const ITEMS = G.flatMap((g, gi) => g.items.map(([name, by = '', t = 'p']) => ({ name, by, skill: t === 's', g: gi })));
+const TOTAL_P = ITEMS.filter((i) => !i.skill).length, TOTAL_S = ITEMS.length - TOTAL_P;
+const $ = (id) => document.getElementById(id);
+
+// ---- danh sách + thanh nhóm ----
+$('cx-groups').innerHTML = G.map((g) => `<div class="cx-grp" style="--c:${g.c}"><header><b>${g.label}</b><span>0/${g.items.length}</span></header><div>${g.items.map(() => '<i></i>').join('')}</div></div>`).join('');
+let html = '';
+G.forEach((g, gi) => {
+  html += `<div class="cx-row g" style="--c:${g.c}"><i></i>${g.label}<em>${g.items.length}</em></div>`;
+  ITEMS.forEach((it, k) => { if (it.g === gi) html += `<div class="cx-row" data-k="${k}" style="--c:${g.c}"><i></i>${it.name}${it.by ? `<small>${it.by}</small>` : ''}<em>${it.skill ? 'skill' : 'plugin'}</em></div>`; });
+});
+$('cx-rows').innerHTML = html;
+const rows = [...document.querySelectorAll('.cx-row[data-k]')], grps = [...document.querySelectorAll('.cx-grp')];
+
+// ---- đồ thị: lò xo + đẩy nhau, mỗi cụm một tâm nhóm, tâm nhóm nối nút «codex» ----
+const cv = $('cx-canvas'), ctx = cv.getContext('2d'), box = $('cx-graph');
+let W = 0, H = 0, dpr = 1, nodes = [], links = [], mouse = null, stars = [];
+const resize = () => { dpr = Math.min(2, devicePixelRatio || 1); W = box.clientWidth; H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  stars = Array.from({ length: 140 }, () => [Math.random() * W, Math.random() * H, Math.random() * .9 + .2]); };
+addEventListener('resize', resize);
+box.addEventListener('pointermove', (e) => { const r = box.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; });
+box.addEventListener('pointerleave', () => { mouse = null; });
+const anchor = (gi) => { const a = [[.42, .3], [.8, .55], [.34, .78], [.78, .18]][gi]; return [a[0] * W, a[1] * H]; };
+const hubs = [];
+function reset() {
+  nodes = []; links = []; hubs.length = 0;
+  nodes.push({ x: W * .6, y: H * .55, vx: 0, vy: 0, r: 5, c: '#ffffff', label: 'codex', core: true, fixed: true, born: 0 });
+  step = 0; done = false; $('cx-state').textContent = 'Installing…';
+  rows.forEach((r) => r.classList.remove('d', 'a')); grps.forEach((g) => { g.classList.remove('is-on'); g.querySelectorAll('i').forEach((i) => i.className = ''); });
+}
+function hubOf(gi) {
+  if (hubs[gi]) return hubs[gi];
+  const [ax, ay] = anchor(gi), h = { x: ax, y: ay, vx: 0, vy: 0, r: 4, c: G[gi].c, label: G[gi].label, hub: true, g: gi, born: performance.now() };
+  nodes.push(h); links.push([nodes[0], h]); hubs[gi] = h; return h;
+}
+let step = 0, done = false, active = null;
+function install() {
+  if (step >= ITEMS.length) { done = true; $('cx-state').textContent = 'Installed'; if (active) active.on = false; return; }
+  const it = ITEMS[step], k = step++, h = hubOf(it.g), ang = Math.random() * Math.PI * 2;
+  const n = { x: h.x + Math.cos(ang) * 30, y: h.y + Math.sin(ang) * 30, vx: 0, vy: 0, r: it.skill ? 2.4 : 3.2, c: G[it.g].c, label: it.name, g: it.g, born: performance.now(), on: true };
+  if (active) active.on = false; active = n;
+  nodes.push(n); links.push([h, n]);
+  const sib = nodes.filter((m) => m.g === it.g && !m.hub && m !== n);
+  for (let j = 0; j < Math.min(2, sib.length); j++) links.push([n, sib[Math.floor(Math.random() * sib.length)]]);
+  // danh sách, thanh nhóm, bộ đếm
+  rows.forEach((r) => r.classList.remove('a'));
+  const row = rows[k]; row.classList.add('d', 'a');
+  $('cx-rows').style.transform = `translateY(${-Math.max(0, row.offsetTop - 160)}px)`;
+  grps.forEach((g, gi) => g.classList.toggle('is-on', gi === it.g));
+  const gi = it.g, idx = ITEMS.slice(0, k + 1).filter((x) => x.g === gi).length, bars = grps[gi].querySelectorAll('div i');
+  bars.forEach((b, j) => { b.className = j < idx - 1 ? 'd' : j === idx - 1 ? 'a' : ''; });
+  grps.forEach((g, j) => { if (j !== gi) g.querySelectorAll('div i.a').forEach((b) => b.className = 'd'); });
+  grps[gi].querySelector('header span').textContent = `${idx}/${G[gi].items.length}`;
+  const p = ITEMS.slice(0, k + 1).filter((x) => !x.skill).length, s = k + 1 - p;
+  $('cx-np').innerHTML = `${p} <small>/ ${TOTAL_P}</small>`; $('cx-ns').innerHTML = `${s} <small>/ ${TOTAL_S}</small>`;
+  $('cx-bp').style.width = (p / TOTAL_P * 100) + '%'; $('cx-bs').style.width = (s / TOTAL_S * 100) + '%';
+  $('cx-now').textContent = G[gi].id; $('cx-now').style.color = G[gi].c; $('cx-bn').style.background = G[gi].c; $('cx-bn').style.width = (idx / G[gi].items.length * 100) + '%';
+  $('cx-count').textContent = `${nodes.length} nodes · ${links.length} links`; box.style.setProperty('--c', G[gi].c);
+}
+function physics() {
+  for (const n of nodes) {
+    if (n.fixed) continue;
+    if (n.hub) { const [ax, ay] = anchor(n.g); n.vx += (ax - n.x) * .01; n.vy += (ay - n.y) * .01; }
+  }
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = nodes[i], b = nodes[j]; let dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy || .01;
+    if (d2 > 6400) continue; const f = 60 / d2; dx *= f; dy *= f;
+    if (!a.fixed) { a.vx -= dx; a.vy -= dy; } if (!b.fixed) { b.vx += dx; b.vy += dy; }
+  }
+  for (const [a, b] of links) {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, rest = a.core || b.core ? Math.min(W, H) * .32 : a.hub || b.hub ? 26 : 18, f = (d - rest) * .004;
+    if (!a.fixed) { a.vx += dx / d * f * d * .1; a.vy += dy / d * f * d * .1; } if (!b.fixed) { b.vx -= dx / d * f * d * .1; b.vy -= dy / d * f * d * .1; }
+  }
+  for (const n of nodes) { if (n.fixed) continue; n.vx *= .82; n.vy *= .82; n.x += n.vx; n.y += n.vy; n.x = Math.max(12, Math.min(W - 12, n.x)); n.y = Math.max(40, Math.min(H - 12, n.y)); }
+}
+function draw(t) {
+  ctx.clearRect(0, 0, W, H);
+  for (const [x, y, a] of stars) { ctx.fillStyle = `rgba(255,255,255,${a * .35})`; ctx.fillRect(x, y, 1, 1); }
+  ctx.lineWidth = .6;
+  for (const [a, b] of links) { ctx.strokeStyle = (b.c || '#fff') + '40'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  for (const n of nodes) {
+    const age = Math.min(1, (t - n.born) / 500), near = mouse ? Math.max(0, 1 - Math.hypot(mouse[0] - n.x, mouse[1] - n.y) / 60) : 0;
+    const glow = (n.core ? 26 : n.hub ? 16 : 9) * (1 + near) * (n.on ? 1.8 : 1);
+    const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, glow);
+    g.addColorStop(0, n.c + 'cc'); g.addColorStop(1, n.c + '00');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, glow, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = n.core ? '#fff' : n.c; ctx.beginPath(); ctx.arc(n.x, n.y, n.r * (.4 + .6 * age) * (n.on ? 1.6 : 1), 0, Math.PI * 2); ctx.fill();
+    if (n.on) { ctx.strokeStyle = n.c; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(n.x, n.y, 14 + 4 * Math.sin(t / 160), 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = .6; }
+    if (n.core || n.hub || n.on || near > .3) {
+      ctx.font = `${n.on ? 600 : 500} ${n.hub || n.core ? 11 : 10}px ui-monospace, Menlo, monospace`;
+      const label = n.label, w = ctx.measureText(label).width;
+      if (n.on) { ctx.fillStyle = n.c; ctx.fillRect(n.x + 12, n.y - 9, w + 10, 16); ctx.fillStyle = '#111'; ctx.fillText(label, n.x + 17, n.y + 3); }
+      else { ctx.fillStyle = n.core ? '#fff' : n.c; ctx.fillText(label, n.x - w / 2, n.y + (n.hub ? -10 : 18)); }
+    }
+  }
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last = 0;
+function frame(t) {
+  if (!done && t - last > 260) { last = t; install(); }
+  physics(); draw(t); requestAnimationFrame(frame);
+}
+resize(); reset();
+if (still) { while (!done) install(); for (let i = 0; i < 400; i++) physics(); draw(performance.now()); }
+else requestAnimationFrame(frame);
+$('cx-again').onclick = () => { reset(); if (still) { while (!done) install(); for (let i = 0; i < 400; i++) physics(); draw(performance.now()); } };
+</script>
+<script src="/search.js?v=e3b39182c0" defer></script><script src="/stats.js?v=e3b39182c0" defer></script>
+</body>
+</html>

@@ -32,6 +32,7 @@
       ['patterns/collect-grid.html', 'Lưới sưu tập 7/12', 'Ô tối, bóng đen chưa có, bấm để nhận', 6]]],
     ['man-hinh', 'Màn hình', 'Trang web và màn app dựng lại', [
       ['patterns/taste.html', 'Hero và màn app', 'Hero website và màn app có gu', 11],
+      ['patterns/codex-plugins.html', 'Codex · đồ thị plugin', 'Danh sách theo nhóm + đồ thị phát sáng mọc thêm nút', 98],
       ['halvo/', 'Nesta', 'Dashboard nhà thông minh', 0],
       ['notebook/', 'Sổ tay', 'App sổ tay giấy, 4 nhóm chức năng', 0],
       ['signal/', 'Signal', 'Bảng tin «20 hot repos»', 5],
