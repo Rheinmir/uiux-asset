@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chấm điểm UI/UX — uiux-asset</title>
+<meta name="description" content="Bộ chấm điểm UI/UX trên 100: 10 tiêu chí có trọng số, công cụ chấm thử, 7 mức chất lượng, kiến trúc chấm tự động 3 lớp và bộ tài liệu gốc (Nielsen, VisAWI, UEQ, WCAG 2.2, HAX).">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=c7d70dc3cb">
+<style>
+.sc-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.sc { --line: var(--aw-border-gray); --card: var(--aw-bg-white); --mut: var(--aw-ink2); }
+.sc h2 { margin: 0 0 12px; font: 600 clamp(20px, 2.2vw, 26px)/1.25 var(--aw-font); letter-spacing: -.01em; }
+.sc p { margin: 0; font: 400 15px/1.6 var(--aw-font); }
+.sc .mut { color: var(--mut); }
+.sc-box { min-width: 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.sc-note { padding: 12px 14px; border-left: 3px solid var(--aw-ink); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--aw-ink) 5%, transparent); font: 400 14px/1.55 var(--aw-font); }
+.sc-tw { overflow-x: auto; }
+.sc-t { width: 100%; min-width: 560px; border-collapse: collapse; font: 400 14px/1.45 var(--aw-font); }
+.sc-t th { padding: 8px 12px; text-align: left; font: 600 12px/1.3 var(--aw-font); color: var(--mut); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.sc-t td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sc-t tr:last-child td { border-bottom: 0; }
+.sc-t td:first-child { font-weight: 600; white-space: nowrap; }
+.sc-t td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Scorer: sliders on the left, the sticky total on the right (one column on phones). */
+.sc-score { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .sc-score { grid-template-columns: minmax(0, 1fr) 300px; } .sc-total { position: sticky; top: 76px; } }
+.sc-rows { display: flex; flex-direction: column; }
+.sc-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sc-row:last-child { border-bottom: 0; }
+.sc-row label { font: 600 14px/1.3 var(--aw-font); }
+.sc-row label small { margin-left: 6px; font: 400 12px/1.3 var(--aw-font); color: var(--mut); font-variant-numeric: tabular-nums; }
+.sc-row output { grid-row: span 2; align-self: center; text-align: right; font: 600 18px/1 var(--aw-font); font-variant-numeric: tabular-nums; }
+.sc-row .hint { font: 400 13px/1.4 var(--aw-font); color: var(--mut); }
+.sc-row input[type=range] { grid-column: 1 / -1; width: 100%; height: 28px; accent-color: var(--aw-ink); }
+.sc-total { display: flex; flex-direction: column; gap: 10px; }
+.sc-total b { font: 600 clamp(48px, 6vw, 72px)/1 var(--aw-font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.sc-total b small { font-size: .35em; font-weight: 500; color: var(--mut); letter-spacing: 0; }
+.sc-lvl { align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: var(--aw-inverse-bg); color: var(--aw-inverse-ink); font: 600 13px/20px var(--aw-font); }
+.sc-bar { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--aw-ink) 10%, transparent); overflow: hidden; }
+.sc-bar i { display: block; height: 100%; width: 70%; background: var(--aw-ink); transition: width .2s ease; }
+.sc-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc-btns button, .sc-btns a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: inherit; font: 500 13px/1 var(--aw-font); text-decoration: none; cursor: pointer; }
+.sc-btns button:hover, .sc-btns a:hover { border-color: var(--aw-ink); }
+.sc-weak { margin: 0; padding-left: 18px; font: 400 13px/1.5 var(--aw-font); color: var(--mut); }
+/* Three layers: input → three judges side by side → aggregator → report. */
+.sc-arch { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .sc-arch { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sc-arch .wide { grid-column: 1 / -1; } }
+.sc-arch > div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.sc-arch > div.wide { text-align: center; }
+.sc-arch b { display: block; font: 600 14px/1.3 var(--aw-font); }
+.sc-arch span { display: block; margin-top: 4px; font: 400 13px/1.4 var(--aw-font); color: var(--mut); }
+.sc-arch .arr { padding: 0; border: 0; background: none; text-align: center; color: var(--mut); font: 400 18px/1 var(--aw-font); }
+.sc-docs { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .sc-docs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sc-doc h3 { margin: 0 0 4px; font: 600 15px/1.3 var(--aw-font); }
+.sc-doc .tags { margin: 0 0 8px; font: 500 12px/1.4 var(--aw-font); color: var(--mut); }
+.sc-doc a { color: inherit; }
+.sc-tree { margin: 0; overflow-x: auto; padding: 14px 16px; border-radius: 12px; background: #15161c; color: #e4e6ee; font: 13px/1.7 var(--aw-mono); }
+.sc-tree em { font-style: normal; color: #9aa0b4; }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=c7d70dc3cb"></script>
+<div class="sc-page sc">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Tài nguyên</span><span class="aw-tag aw-tag--medium">10 tiêu chí</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(40px,7vw,96px)">Chấm điểm UI/UX</h1>
+    <p class="aw-lead">Không có một chuẩn quốc tế duy nhất chấm cả UI lẫn UX trên thang 100. Trang này gom các chuẩn đã kiểm định thành một rubric 10 tiêu chí có trọng số, kèm công cụ chấm thử, các mức chất lượng và cách dựng bộ chấm tự động cho agent.</p>
+    <div class="sc-btns" style="margin-top:16px">
+      <a href="scoring-uiux.md" download>Download .md</a>
+      <a href="#cham">Chấm thử</a>
+      <a href="#tai-lieu">Bộ tài liệu</a>
+    </div>
+  </div>
+
+  <section class="sc-box">
+    <h2>1. Các chuẩn đang dùng</h2>
+    <div class="sc-tw"><table class="sc-t">
+      <thead><tr><th>Framework</th><th>Đánh giá</th><th>Thang điểm</th></tr></thead>
+      <tbody>
+        <tr><td>ISO 9241-11</td><td>Hiệu quả, hiệu suất, sự hài lòng</td><td class="num">Không cố định</td></tr>
+        <tr><td>Nielsen's 10 Heuristics</td><td>Chất lượng tương tác, tính dễ dùng</td><td class="num">Mức nghiêm trọng 0–4</td></tr>
+        <tr><td>SUS</td><td>Mức độ dễ dùng</td><td class="num">0–100</td></tr>
+        <tr><td>UMUX-LITE</td><td>Tính hữu ích và dễ dùng</td><td class="num">1–7, quy đổi được</td></tr>
+        <tr><td>UEQ</td><td>Trải nghiệm tổng thể, cảm xúc, sự mới mẻ</td><td class="num">−3 đến +3</td></tr>
+        <tr><td>VisAWI</td><td>Thẩm mỹ giao diện</td><td class="num">1–7</td></tr>
+        <tr><td>WCAG 2.2</td><td>Khả năng tiếp cận</td><td class="num">A, AA, AAA</td></tr>
+        <tr><td>Google HEART</td><td>Trải nghiệm qua hành vi thật</td><td class="num">KPI theo sản phẩm</td></tr>
+        <tr><td>Lighthouse</td><td>Accessibility, hiệu năng web</td><td class="num">0–100</td></tr>
+      </tbody>
+    </table></div>
+    <p class="mut" style="margin-top:12px">ISO và WCAG là chuẩn chính thức. SUS, UEQ, UMUX là phương pháp đo đã kiểm định. Chúng bổ sung cho nhau, không thay thế nhau.</p>
+  </section>
+
+  <section class="sc-box" id="cham">
+    <h2>2. Rubric và chấm thử</h2>
+    <p class="mut" style="margin-bottom:8px">Mỗi tiêu chí chấm 0–10, nhân trọng số, cộng lại thành điểm trên 100. Đây là rubric đề xuất, không phải chuẩn quốc tế đã kiểm định.</p>
+    <div class="sc-score">
+      <div class="sc-rows" id="sc-rows"></div>
+      <div class="sc-box sc-total" aria-live="polite">
+        <span class="mut" style="font:500 13px/1 var(--aw-font)">Overall UI/UX Score</span>
+        <b id="sc-n">70.0<small> / 100</small></b>
+        <span class="sc-lvl" id="sc-l">Production-ready</span>
+        <div class="sc-bar"><i id="sc-b"></i></div>
+        <ul class="sc-weak" id="sc-w"></ul>
+        <div class="sc-btns"><button type="button" id="sc-reset">Reset</button><button type="button" id="sc-copy">Copy JSON</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sc-box">
+    <h2>3. Các mức chất lượng</h2>
+    <div class="sc-tw"><table class="sc-t">
+      <thead><tr><th>Điểm</th><th>Mức</th><th>Đặc điểm</th></tr></thead>
+      <tbody id="sc-levels"></tbody>
+    </table></div>
+    <p class="sc-note" style="margin-top:14px">Đừng quyết release chỉ theo tổng điểm. Một lỗi nặng làm người dùng không xong được tác vụ chính vẫn chặn release, kể cả khi tổng điểm là 90.</p>
+  </section>
+
+  <section class="sc-box">
+    <h2>4. Chấm tự động cho agent: ba lớp độc lập</h2>
+    <p class="mut" style="margin-bottom:14px">Không để một LLM nhìn hình rồi cho điểm cảm tính. Tách ba lớp, mỗi lớp đo thứ nó đo được, rồi gộp có bằng chứng.</p>
+    <div class="sc-arch">
+      <div class="wide"><b>Input</b><span>Screenshot · DOM · CSS · Interaction trace</span></div>
+      <div class="wide arr" aria-hidden="true">↓</div>
+      <div><b>Visual Judge</b><span>Vision model: thẩm mỹ, thứ bậc. Thứ khó định lượng.</span></div>
+      <div><b>Rule Engine</b><span>DOM, contrast, spacing, accessibility. Thứ đo được chính xác.</span></div>
+      <div><b>UX Agent</b><span>Thao tác thật trên trình duyệt: tác vụ, độ dễ dùng, chỗ vướng.</span></div>
+      <div class="wide arr" aria-hidden="true">↓</div>
+      <div class="wide"><b>Score Aggregator</b><span>Điểm có trọng số · Bằng chứng · Độ tin cậy · Mức nghiêm trọng</span></div>
+      <div class="wide arr" aria-hidden="true">↓</div>
+      <div class="wide"><b>UI/UX Quality Report</b><span>Điểm · Lỗi · Cách sửa · So với lần trước</span></div>
+    </div>
+    <p style="margin-top:14px">Hợp với vòng lặp Generate UI → Evaluate → Improve → Re-evaluate. Vẫn cần dữ liệu người dùng thật để hiệu chỉnh điểm.</p>
+    <p class="sc-note" style="margin-top:12px">UI đẹp và UX tốt là hai biến độc lập. Một màn có thể đạt 95 thẩm mỹ nhưng chỉ 40 usability. Lưu cả vector điểm thành phần, không chỉ một tổng điểm.</p>
+  </section>
+
+  <section class="sc-box" id="tai-lieu">
+    <h2>5. Bộ tài liệu</h2>
+    <p class="mut" style="margin-bottom:14px">Đọc cả tài liệu học thuật lẫn guideline của các hãng. Đừng lấy một bộ guideline rồi coi là chuẩn chấm điểm.</p>
+    <div class="sc-docs">
+      <div class="sc-box sc-doc"><h3>Nielsen Norman Group: Heuristic Evaluation</h3><p class="tags">Usability · Checklist · Severity 0–4</p><p class="mut">10 nguyên tắc usability, câu hỏi đánh giá, ghi lỗi và đề xuất. Dễ chuyển thành checklist cho AI reviewer.</p><p style="margin-top:8px"><a href="https://www.nngroup.com/articles/ten-usability-heuristics/" target="_blank" rel="noopener">10 heuristics</a> · <a href="https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/" target="_blank" rel="noopener">Severity ratings</a></p></div>
+      <div class="sc-box sc-doc"><h3>VisAWI: Visual Aesthetics of Websites Inventory</h3><p class="tags">Visual design · Scoring manual</p><p class="mut">Đo thẩm mỹ theo 4 yếu tố: simplicity, diversity, colorfulness, craftsmanship. 18 câu hỏi, bản rút gọn 4 câu, có bảng tính điểm.</p></div>
+      <div class="sc-box sc-doc"><h3>UEQ: User Experience Questionnaire</h3><p class="tags">UX scoring · Benchmark</p><p class="mut">Attractiveness, perspicuity, efficiency, dependability, stimulation, novelty. Có cách tính điểm và benchmark so sản phẩm.</p><p style="margin-top:8px"><a href="https://www.ueq-online.org/" target="_blank" rel="noopener">ueq-online.org</a></p></div>
+      <div class="sc-box sc-doc"><h3>W3C: WCAG 2.2</h3><p class="tags">Accessibility · Chuẩn kỹ thuật</p><p class="mut">Tiêu chí kiểm thử được: contrast, bàn phím, focus, kích thước vùng chạm, cấu trúc nội dung.</p><p style="margin-top:8px"><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">Full standard</a> · <a href="https://www.w3.org/WAI/WCAG22/quickref/" target="_blank" rel="noopener">Quick reference</a> · <a href="https://www.w3.org/WAI/test-evaluate/conformance/wcag-em/" target="_blank" rel="noopener">WCAG-EM</a></p></div>
+      <div class="sc-box sc-doc"><h3>Microsoft: HAX Toolkit</h3><p class="tags">AI UX · Guidelines · Workbook</p><p class="mut">18 nguyên tắc thiết kế trải nghiệm AI đã kiểm định. Hợp cho agent, chatbot, copilot và human oversight.</p><p style="margin-top:8px"><a href="https://www.microsoft.com/en-us/haxtoolkit/" target="_blank" rel="noopener">HAX Toolkit</a></p></div>
+      <div class="sc-box sc-doc"><h3>Google: HEART</h3><p class="tags">Product UX · Chỉ số hành vi</p><p class="mut">Happiness, Engagement, Adoption, Retention, Task success. Đo trải nghiệm qua dữ liệu dùng thật.</p></div>
+    </div>
+
+    <h2 style="margin-top:24px">Guideline để rút luật thiết kế</h2>
+    <div class="sc-tw"><table class="sc-t">
+      <thead><tr><th>Tài liệu</th><th>Thế mạnh</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://developer.apple.com/design/human-interface-guidelines" target="_blank" rel="noopener">Apple HIG</a></td><td>Tương tác, typography, layout, motion</td></tr>
+        <tr><td><a href="https://m3.material.io/" target="_blank" rel="noopener">Material Design 3</a></td><td>Component, màu, elevation, design token</td></tr>
+        <tr><td><a href="https://carbondesignsystem.com/" target="_blank" rel="noopener">IBM Carbon</a></td><td>Enterprise UI, dashboard, trực quan dữ liệu</td></tr>
+        <tr><td><a href="https://fluent2.microsoft.design/" target="_blank" rel="noopener">Microsoft Fluent 2</a></td><td>Ứng dụng năng suất, enterprise</td></tr>
+        <tr><td><a href="https://spectrum.adobe.com/" target="_blank" rel="noopener">Adobe Spectrum</a></td><td>Công cụ phức tạp, không gian sáng tạo</td></tr>
+        <tr><td><a href="https://www.refactoringui.com/" target="_blank" rel="noopener">Refactoring UI</a></td><td>Thẩm mỹ, spacing, thứ bậc thực tế</td></tr>
+        <tr><td><a href="https://lawsofux.com/" target="_blank" rel="noopener">Laws of UX</a></td><td>Tâm lý học trong thiết kế</td></tr>
+        <tr><td><a href="https://baymard.com/" target="_blank" rel="noopener">Baymard Institute</a></td><td>Guideline từ nghiên cứu người dùng, mạnh về e-commerce</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 style="margin-top:24px">Công cụ cho chấm tự động</h2>
+    <div class="sc-tw"><table class="sc-t">
+      <thead><tr><th>Công cụ</th><th>Công dụng</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/dequelabs/axe-core" target="_blank" rel="noopener">axe-core</a></td><td>Rule engine cho accessibility</td></tr>
+        <tr><td><a href="https://developer.chrome.com/docs/lighthouse" target="_blank" rel="noopener">Lighthouse</a></td><td>Audit web tự động</td></tr>
+        <tr><td>Design2Code</td><td>Đo độ giống giữa giao diện sinh ra và thiết kế gốc</td></tr>
+        <tr><td><a href="https://playwright.dev/" target="_blank" rel="noopener">Playwright</a></td><td>Kiểm thử tương tác, chạy tác vụ</td></tr>
+        <tr><td>Storybook testing</td><td>Kiểm thử từng component</td></tr>
+        <tr><td><a href="https://webaim.org/standards/wcag/checklist" target="_blank" rel="noopener">WebAIM checklist</a></td><td>Checklist accessibility dễ chuyển thành luật</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 style="margin-top:24px">Kho tri thức cho dự án agent</h2>
+<pre class="sc-tree">ui-ux-evaluation/
+├─ 01-visual-quality/       <em>VisAWI + Apple HIG + Refactoring UI</em>
+├─ 02-usability/            <em>Nielsen Heuristics + ISO 9241-11</em>
+├─ 03-accessibility/        <em>WCAG 2.2 + axe-core</em>
+├─ 04-interaction-design/   <em>Material + Apple HIG</em>
+├─ 05-agent-experience/     <em>Microsoft HAX Toolkit</em>
+├─ 06-user-experience/      <em>UEQ + SUS + HEART</em>
+├─ 07-automated-evaluation/ <em>Playwright + Lighthouse + Design2Code</em>
+├─ 08-scoring-rubric/       <em>tiêu chí, trọng số, ngưỡng</em>
+└─ 09-calibration-dataset/  <em>giao diện mẫu do người chấm</em></pre>
+    <p style="margin-top:14px">Chỉ đọc 5 bộ thì chọn VisAWI, Nielsen Heuristics, WCAG 2.2, Apple HIG và Microsoft HAX. VisAWI gần nhất với chấm đẹp hay xấu. HAX gần nhất với chấm trải nghiệm dùng AI agent.</p>
+    <p class="sc-note" style="margin-top:12px">VisAWI và UEQ vốn là bảng khảo sát người dùng. Khi chuyển thành rubric cho LLM, phải hiệu chỉnh bằng giao diện mẫu đã có người chấm. Điểm AI chấm không mặc nhiên có giá trị khoa học như điểm khảo sát gốc.</p>
+  </section>
+  <p class="mut" style="font-size:13px">Nguồn: tài liệu «Scoring UIUX chuẩn» owner gửi ngày 30/11/2026, gom lại thành một trang.</p>
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const CRIT = [
+  ['visual', 'Visual Design', 15, 'Typography, màu sắc, bố cục, thẩm mỹ'],
+  ['hierarchy', 'Visual Hierarchy', 10, 'Thứ tự ưu tiên thông tin, điểm tập trung'],
+  ['consistency', 'Consistency', 10, 'Design token, spacing, component'],
+  ['usability', 'Usability', 15, 'Hiểu và dùng được chức năng'],
+  ['interaction', 'Interaction Design', 10, 'Feedback, motion, trạng thái tương tác'],
+  ['cognitive', 'Cognitive Load', 10, 'Người dùng tốn bao nhiêu công suy nghĩ'],
+  ['efficiency', 'Task Efficiency', 10, 'Hoàn thành việc có thuận tiện không'],
+  ['a11y', 'Accessibility', 10, 'Contrast, bàn phím, screen reader'],
+  ['edge', 'Error & Edge Cases', 5, 'Trạng thái rỗng, đang tải, lỗi, phục hồi'],
+  ['emotion', 'Emotional Experience', 5, 'Cảm giác tinh tế, tin cậy, thích thú'],
+];
+const LEVELS = [
+  [0, 39, 'Poor', 'Cản trở người dùng'],
+  [40, 59, 'Functional', 'Có chức năng nhưng nhiều vấn đề'],
+  [60, 69, 'Acceptable', 'Dùng được'],
+  [70, 79, 'Production-ready', 'Tương đối hoàn chỉnh'],
+  [80, 89, 'Polished', 'Chỉn chu, nhất quán'],
+  [90, 94, 'Premium', 'Tinh tế tới từng tương tác'],
+  [95, 100, 'Exceptional', 'Vượt trội theo rubric'],
+];
+const DEF = 7;
+const val = Object.fromEntries(CRIT.map(([k]) => [k, DEF]));
+try { Object.assign(val, JSON.parse(localStorage.getItem('sc-val') || '{}')); } catch (e) {}
+$('sc-rows').innerHTML = CRIT.map(([k, name, w, hint]) =>
+  `<div class="sc-row"><label for="sc-${k}">${name}<small>${w}%</small></label><output id="sc-o-${k}" for="sc-${k}"></output>` +
+  `<span class="hint">${hint}</span><input type="range" id="sc-${k}" min="0" max="10" step="1" data-k="${k}"></div>`).join('');
+$('sc-levels').innerHTML = LEVELS.map(([a, b, n, d]) => `<tr><td class="num">${a}–${b}</td><td>${n}</td><td>${d}</td></tr>`).join('');
+const level = (s) => (LEVELS.find(([a, b]) => s >= a && s <= b + 0.999) || LEVELS[0])[2];
+function render() {
+  const total = CRIT.reduce((s, [k, , w]) => s + val[k] * w / 10, 0);
+  for (const [k] of CRIT) { $('sc-' + k).value = val[k]; $('sc-o-' + k).textContent = `${val[k]}/10`; }
+  $('sc-n').firstChild.nodeValue = total.toFixed(1);
+  $('sc-l').textContent = level(total);
+  $('sc-b').style.width = total + '%';
+  const weak = CRIT.filter(([k]) => val[k] <= 4).map(([k, n]) => `<li>${n}: ${val[k]}/10, sửa trước khi release</li>`);
+  $('sc-w').innerHTML = weak.join('');
+  try { localStorage.setItem('sc-val', JSON.stringify(val)); } catch (e) {}
+  return total;
+}
+$('sc-rows').addEventListener('input', (e) => { const k = e.target.dataset.k; if (!k) return; val[k] = +e.target.value; render(); });
+$('sc-reset').addEventListener('click', () => { for (const [k] of CRIT) val[k] = DEF; render(); });
+$('sc-copy').addEventListener('click', (e) => {
+  const total = render();
+  const out = JSON.stringify({ score: +total.toFixed(1), level: level(total), criteria: Object.fromEntries(CRIT.map(([k, n, w]) => [k, { name: n, weight: w, score: val[k] }])) }, null, 2);
+  navigator.clipboard?.writeText(out).then(() => { e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy JSON'; }, 1500); });
+});
+render();
+</script>
+<script src="/search.js?v=c7d70dc3cb" defer></script><script src="/stats.js?v=c7d70dc3cb" defer></script>
+</body>
+</html>
