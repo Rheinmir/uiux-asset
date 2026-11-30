@@ -165,7 +165,7 @@ function install() {
   if (active) active.on = false; active = n;
   nodes.push(n); links.push([h, n]);
   const sib = nodes.filter((m) => m.g === it.g && !m.hub && m !== n);
-  for (let j = 0; j < Math.min(2, sib.length); j++) links.push([n, sib[Math.floor(Math.random() * sib.length)]]);
+  for (let j = 0; j < Math.min(3, sib.length); j++) links.push([n, sib[Math.floor(Math.random() * sib.length)]]);
   // danh sách, thanh nhóm, bộ đếm
   rows.forEach((r) => r.classList.remove('a'));
   const row = rows[k]; row.classList.add('d', 'a');
@@ -188,11 +188,11 @@ function physics() {
   }
   for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
     const a = nodes[i], b = nodes[j]; let dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy || .01;
-    if (d2 > 6400) continue; const f = 60 / d2; dx *= f; dy *= f;
+    if (d2 > 2500) continue; const f = 26 / d2; dx *= f; dy *= f;
     if (!a.fixed) { a.vx -= dx; a.vy -= dy; } if (!b.fixed) { b.vx += dx; b.vy += dy; }
   }
   for (const [a, b] of links) {
-    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, rest = a.core || b.core ? Math.min(W, H) * .32 : a.hub || b.hub ? 26 : 18, f = (d - rest) * .004;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, rest = a.core || b.core ? Math.min(W, H) * .32 : a.hub || b.hub ? 16 : 11, f = (d - rest) * .004;
     if (!a.fixed) { a.vx += dx / d * f * d * .1; a.vy += dy / d * f * d * .1; } if (!b.fixed) { b.vx -= dx / d * f * d * .1; b.vy -= dy / d * f * d * .1; }
   }
   for (const n of nodes) { if (n.fixed) continue; n.vx *= .82; n.vy *= .82; n.x += n.vx; n.y += n.vy; n.x = Math.max(12, Math.min(W - 12, n.x)); n.y = Math.max(40, Math.min(H - 12, n.y)); }
@@ -202,19 +202,23 @@ function draw(t) {
   for (const [x, y, a] of stars) { ctx.fillStyle = `rgba(255,255,255,${a * .35})`; ctx.fillRect(x, y, 1, 1); }
   ctx.lineWidth = .6;
   for (const [a, b] of links) { ctx.strokeStyle = (b.c || '#fff') + '40'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  // haze per cluster: additive glow, grows with the number of members (video: dense, soft clusters)
+  ctx.globalCompositeOperation = 'lighter';
+  for (const h of hubs) { if (!h) continue; const k = nodes.filter((m) => m.g === h.g).length, R = 18 + 9 * Math.sqrt(k), hz = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, R);
+    hz.addColorStop(0, h.c + '55'); hz.addColorStop(.5, h.c + '1c'); hz.addColorStop(1, h.c + '00'); ctx.fillStyle = hz; ctx.beginPath(); ctx.arc(h.x, h.y, R, 0, Math.PI * 2); ctx.fill(); }
   for (const n of nodes) {
     const age = Math.min(1, (t - n.born) / 500), near = mouse ? Math.max(0, 1 - Math.hypot(mouse[0] - n.x, mouse[1] - n.y) / 60) : 0;
-    const glow = (n.core ? 26 : n.hub ? 16 : 9) * (1 + near) * (n.on ? 1.8 : 1);
+    const glow = (n.core ? 26 : n.hub ? 18 : 13) * (1 + near) * (n.on ? 1.8 : 1);
     const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, glow);
-    g.addColorStop(0, n.c + 'cc'); g.addColorStop(1, n.c + '00');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, glow, 0, Math.PI * 2); ctx.fill();
+    g.addColorStop(0, n.c + '99'); g.addColorStop(1, n.c + '00');
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, glow, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = n.core ? '#fff' : n.c; ctx.beginPath(); ctx.arc(n.x, n.y, n.r * (.4 + .6 * age) * (n.on ? 1.6 : 1), 0, Math.PI * 2); ctx.fill();
     if (n.on) { ctx.strokeStyle = n.c; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(n.x, n.y, 14 + 4 * Math.sin(t / 160), 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = .6; }
     if (n.core || n.hub || n.on || near > .3) {
       ctx.font = `${n.on ? 600 : 500} ${n.hub || n.core ? 11 : 10}px ui-monospace, Menlo, monospace`;
       const label = n.label, w = ctx.measureText(label).width;
       if (n.on) { ctx.fillStyle = n.c; ctx.fillRect(n.x + 12, n.y - 9, w + 10, 16); ctx.fillStyle = '#111'; ctx.fillText(label, n.x + 17, n.y + 3); }
-      else { ctx.fillStyle = n.core ? '#fff' : n.c; ctx.fillText(label, n.x - w / 2, n.y + (n.hub ? -10 : 18)); }
+      else { const lx = n.x - w / 2, ly = n.y + (n.hub ? -10 : 18); ctx.lineWidth = 3; ctx.strokeStyle = '#0b0b0e'; ctx.strokeText(label, lx, ly); ctx.lineWidth = .6; ctx.fillStyle = n.core ? '#fff' : n.c; ctx.fillText(label, lx, ly); }
     }
   }
 }
