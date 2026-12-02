@@ -2700,5 +2700,28 @@
         "use": "Sáng / Tối / Hệ thống và 5 bảng màu; bấm một chip, cả app đổi --p --s --t ngay."
       }
     ]
+  },
+  {
+    "id": "decision-loop",
+    "vi": "Vòng quyết định AI",
+    "en": "AI decision loop",
+    "use": "Màn agent/copilot cho thấy một quyết định AI thành hành động: thẻ đầu vào có chip dữ kiện, thẻ model đầu ra định kiểu, thẻ luật IF/AND/THEN/ELSE kiểm từng dòng, 4 thẻ kết quả có bộ đếm, dây chấm nối và vòng Learn.",
+    "page": "decision-loop.html",
+    "added": "2026-12-02",
+    "from": "Bài Threads «Decision Loop component, how an AI decision becomes an action» của @growthflo, owner gửi ở phòng Hang uiux-giatbh (m1a234a28bd87a5a). Dựng từ khung hình; tên dịch vụ đổi thành tên chung, nhịp chuyển động tự đặt.",
+    "variants": [
+      {
+        "id": "loop",
+        "vi": "Vòng chạy thật",
+        "en": "Live loop",
+        "use": "Ticket mẫu đi qua model, qua luật, tới kết quả; dòng luật trượt thì chuyển người; kéo ngưỡng điểm để đổi luật IF."
+      },
+      {
+        "id": "cards",
+        "vi": "Từng thẻ",
+        "en": "Single cards",
+        "use": "7 thẻ đứng riêng ở trạng thái đã quyết, kèm vai của từng thẻ."
+      }
+    ]
   }
 ]

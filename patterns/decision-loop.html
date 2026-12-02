@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vòng quyết định AI — uiux-asset</title>
+<meta name="description" content="Bộ thẻ «Decision Loop»: thẻ đầu vào, thẻ model phân loại có đầu ra định kiểu, thẻ luật IF/AND/THEN/ELSE, 4 thẻ kết quả có bộ đếm, đường chấm nối và vòng Learn. Chạy thật: từng ticket đi qua model, qua luật, rồi tự làm hoặc chuyển người.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=e3b39182c0">
+<style>
+.dl-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.dl-page a { color: inherit; }
+/* App: nền xám nhạt riêng, không theo theme của site (giống khung trong bài gốc). */
+.dl { --bg: #f4f4f5; --card: #fff; --ink: #18181b; --ink2: #71717a; --ink3: #a1a1aa; --line: #e4e4e7; --wire: #93b4e8; --blue: #3b82f6;
+  --ok: #16a34a; --ok-bg: #e9f8ee; --no: #b45309; --no-bg: #fdf1e3; --if: #db2777; --if-bg: #fdebf3; --and: #c2410c; --and-bg: #fdeee4;
+  position: relative; padding: 28px; border-radius: 22px; background: var(--bg); color: var(--ink); font: 400 13px/1.4 "Inter", var(--aw-font); overflow: hidden; }
+.dl button { font: inherit; color: inherit; }
+.dl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 20px; }
+.dl-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); cursor: pointer; font-weight: 500; }
+.dl-bar button:hover { border-color: var(--ink3); }
+.dl-bar label { display: inline-flex; align-items: center; gap: 8px; color: var(--ink2); }
+.dl-bar input[type=range] { width: 120px; accent-color: var(--blue); }
+.dl-bar output { min-width: 34px; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+.dl-bar .sp { flex: 1; }
+.dl-stat { color: var(--ink2); font-variant-numeric: tabular-nums; }
+/* Lưới 3 cột: đầu vào | model + luật | kết quả. Dây nối là một SVG phủ lên, tính theo vị trí thẻ. */
+.dl-board { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.95fr); gap: 56px; align-items: center; padding-bottom: 44px; }
+.dl-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; position: relative; z-index: 1; }
+.dl-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
+.dl-wires path { fill: none; stroke: var(--wire); stroke-width: 1.3; }
+.dl-wires path.dash { stroke-dasharray: 3 4; }
+.dl-wires path.hot { stroke: var(--blue); stroke-width: 2; }
+.dl-wires circle { fill: var(--card); stroke: var(--wire); stroke-width: 1.3; }
+.dl-wires .pulse { fill: var(--blue); stroke: none; }
+.dl-learn { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 2px 10px; border-radius: 999px; background: #e8f0fd; color: var(--blue); font-weight: 600; font-size: 12px; z-index: 1; }
+/* Thẻ */
+.dl-card { position: relative; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.12); transition: box-shadow .3s, border-color .3s; }
+.dl-card.on { border-color: #bfd3f6; box-shadow: 0 0 0 3px #e4edfc, 0 8px 24px -12px rgba(0,0,0,.14); }
+.dl-hd { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.dl-hd b { display: block; font-weight: 600; font-size: 13px; }
+.dl-hd small { display: block; color: var(--ink2); font-size: 12px; }
+.dl-hd .tag { margin-left: auto; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink2); font-size: 11px; white-space: nowrap; }
+.dl-ico { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #eef2ff; color: #4f46e5; font: 700 12px/1 var(--aw-mono, ui-monospace, monospace); }
+.dl-in .dl-hd { border-radius: 14px 14px 0 0; background: linear-gradient(90deg, #eaf2fe, #fff 80%); }
+.dl-in .dl-hd .tag { border: 0; color: var(--ink3); letter-spacing: 1px; }
+.dl-msg { margin: 0 10px 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; transition: opacity .35s, transform .35s; }
+.dl-msg.out { opacity: 0; transform: translateY(6px); }
+.dl-msg b { display: block; margin-bottom: 6px; font-weight: 600; }
+.dl-msg p { margin: 0 0 10px; color: var(--ink2); }
+.dl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dl-chips span { padding: 2px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 500; }
+.dl-chips .c1 { background: #e8f0fd; color: #2563eb; }
+.dl-chips .c2 { background: #f3e8fd; color: #9333ea; }
+.dl-chips .c3 { background: #e7f6ee; color: #15803d; }
+.dl-choice { display: flex; align-items: center; gap: 8px; margin: 0 10px; padding: 8px 10px; border-radius: 8px; background: #f4f4f5; color: var(--ink2); }
+.dl-choice output { color: var(--ink); font-weight: 500; }
+.dl-choice i { margin-left: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #c7d7f5; border-top-color: var(--blue); animation: dlSpin .8s linear infinite; }
+.dl-choice.done i { animation: none; border-color: var(--ok); background: var(--ok); box-shadow: inset 0 0 0 3px #fff; }
+.dl-opts { list-style: none; margin: 0; padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+.dl-opts li { display: grid; grid-template-columns: 18px auto minmax(0, 1fr) 34px; align-items: center; gap: 8px; color: var(--ink2); transition: color .3s; }
+.dl-opts li .bar { height: 6px; border-radius: 3px; background: #f1f1f3; overflow: hidden; }
+.dl-opts li .bar i { display: block; height: 100%; width: 0; background: #c7d7f5; transition: width .6s ease; }
+.dl-opts li em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; font-size: 11.5px; }
+.dl-opts li.win { color: var(--ink); font-weight: 600; }
+.dl-opts li.win .bar i { background: var(--blue); }
+.dl-mini { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; font: 700 10px/1 var(--aw-mono, ui-monospace, monospace); }
+.dl-rules { list-style: none; margin: 0; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.dl-rules li { display: flex; align-items: center; gap: 6px; font: 500 12px/1 var(--aw-mono, ui-monospace, monospace); }
+.dl-rules .kw { padding: 4px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
+.dl-rules .kw.if { background: var(--if-bg); color: var(--if); }
+.dl-rules .kw.and { background: var(--and-bg); color: var(--and); }
+.dl-rules .kw.then { background: var(--ok-bg); color: var(--ok); }
+.dl-rules .kw.else { background: #f4f4f5; color: var(--ink2); }
+.dl-rules .v { padding: 4px 7px; border-radius: 5px; background: #f4f4f5; }
+.dl-rules .v.th { background: #e8f0fd; color: #2563eb; }
+.dl-rules .op { color: var(--ink3); }
+.dl-rules .st { margin-left: auto; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #dbe3f0; }
+.dl-rules li.run .st { border-top-color: var(--blue); animation: dlSpin .8s linear infinite; }
+.dl-rules li.pass .st { border-color: var(--ok); background: var(--ok); box-shadow: inset 0 0 0 2px #fff; }
+.dl-rules li.fail .st { border-color: var(--no); background: var(--no); box-shadow: inset 0 0 0 2px #fff; }
+.dl-rules li.fail .v:not(.th) { background: var(--no-bg); color: var(--no); }
+.dl-rules .res { font-family: var(--aw-font); font-weight: 500; color: var(--ink2); }
+.dl-rules .res.on { color: var(--ink); }
+.dl-out .dl-hd { padding: 10px 12px; }
+.dl-out .n { margin-left: auto; min-width: 30px; padding: 3px 7px; border-radius: 6px; background: #f4f4f5; text-align: center; font: 600 12px/1.2 var(--aw-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; transition: background .3s, color .3s; }
+.dl-out.bump .n { background: var(--blue); color: #fff; }
+@keyframes dlSpin { to { transform: rotate(1turn); } }
+/* Điện thoại: một cột, dây nối dọc. */
+@media (max-width: 860px) {
+  .dl { padding: 16px; }
+  .dl-board { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .dl-learn { bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .dl-choice i, .dl-rules li.run .st { animation: none; } .dl-msg, .dl-opts li .bar i { transition: none; } }
+/* Từng thẻ đứng riêng */
+.dl-solo { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); padding: 24px; border-radius: 22px; background: #f4f4f5; }
+.dl-solo figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.dl-solo figcaption { font: 400 13px/1.45 var(--aw-font); color: #52525b; }
+.dl-solo figcaption b { color: #18181b; }
+.dl-note { font: 400 14px/1.6 var(--aw-font); }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=e3b39182c0"></script>
+<div class="dl-page">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">7 thẻ</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(40px,7vw,96px)">Vòng quyết định AI</h1>
+    <p class="aw-lead">Một quyết định của AI thành hành động thế nào: ticket vào, model phân loại ra đầu ra định kiểu, luật viết bằng code kiểm trước khi làm gì, rồi tự làm hoặc chuyển người. Kết quả quay về «Learn».</p>
+    <p class="aw-lead" style="font-size:14px">Dựng lại từ <a href="https://www.threads.com/@growthflo/post/DgZxKAAAPl6" target="_blank" rel="noopener">bài Threads của @growthflo</a> («Decision Loop component»). Dựng từ khung hình, nhịp chuyển động tự đặt. Tên dịch vụ đổi thành tên chung.</p>
+  </div>
+
+  <section class="dl" id="dl" aria-label="Vòng quyết định đang chạy">
+    <div class="dl-bar">
+      <button type="button" id="dl-play" aria-pressed="true">Pause</button>
+      <button type="button" id="dl-next">Next ticket</button>
+      <label for="dl-th">Ngưỡng điểm <output id="dl-thv">0.85</output></label>
+      <input type="range" id="dl-th" min="0.6" max="0.99" step="0.01" value="0.85" aria-describedby="dl-thd">
+      <span class="sp"></span>
+      <span class="dl-stat" id="dl-stat" aria-live="polite"></span>
+    </div>
+    <span id="dl-thd" hidden>Kéo để đổi ngưỡng score trong luật IF; ticket kế tiếp dùng ngưỡng mới.</span>
+    <div class="dl-board" id="dl-board">
+      <svg class="dl-wires" id="dl-wires" aria-hidden="true"></svg>
+      <div class="dl-col"><div id="v-input"></div></div>
+      <div class="dl-col"><div id="v-model"></div><div id="v-rules"></div></div>
+      <div class="dl-col" id="v-outs"></div>
+      <span class="dl-learn">Learn</span>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="aw-h2" style="margin:0 0 12px">Từng thẻ</h2>
+    <div class="dl-solo" id="dl-solo"></div>
+  </section>
+  <p class="dl-note">Dùng khi: màn hình agent/copilot cần cho người xem vì sao AI tự làm hay hỏi người. Luật nằm giữa model và hành động; ngưỡng điểm là núm duy nhất người vận hành cần chỉnh. Đếm ở thẻ kết quả cho thấy luồng nào đang đông.</p>
+</div>
+</main>
+<script>
+// Biến thể của sổ patterns.json.
+const VARIANTS = [
+  { id: 'loop', vi: 'Vòng chạy thật' },
+  { id: 'cards', vi: 'Từng thẻ' },
+];
+const OUTS = [
+  { k: 'refund', name: 'Refund', sub: 'Thanh toán', ico: '$', c: '#635bff', bg: '#efeefe', n: 41 },
+  { k: 'reply', name: 'Reply', sub: 'Trung tâm trợ giúp', ico: '?', c: '#0284c7', bg: '#e6f4fb', n: 128 },
+  { k: 'bug', name: 'Bug report', sub: 'Theo dõi lỗi', ico: '!', c: '#4f46e5', bg: '#eef0fd', n: 17 },
+  { k: 'human', name: 'Human review', sub: 'Đội hỗ trợ', ico: '#', c: '#27272a', bg: '#f1f1f2', n: 23 },
+];
+const TICKETS = [
+  { t: 'Charged twice for my plan', m: 'Hi, I see two charges of $38 on my card from this morning. Can you refund one of them?', amount: 38, plan: 'Pro', refunds: 0, pick: 'refund', p: [0.92, 0.05, 0.03] },
+  { t: 'Where do I change my email?', m: 'I moved to a new work address. How do I update the login email?', amount: 0, plan: 'Free', refunds: 0, pick: 'reply', p: [0.02, 0.95, 0.03] },
+  { t: 'Refund my annual plan', m: 'I bought the yearly plan by mistake ($480). Please refund it.', amount: 480, plan: 'Team', refunds: 0, pick: 'refund', p: [0.9, 0.08, 0.02] },
+  { t: 'Export crashes the app', m: 'Every time I export to PDF the app closes. Version 4.2 on Mac.', amount: 0, plan: 'Pro', refunds: 1, pick: 'bug', p: [0.03, 0.09, 0.88] },
+  { t: 'Refund again please', m: 'Second month in a row I want my money back for the add-on, $12.', amount: 12, plan: 'Pro', refunds: 2, pick: 'refund', p: [0.86, 0.1, 0.04] },
+  { t: 'Is this a bug or me?', m: 'The dashboard shows yesterday’s numbers. Maybe a cache thing?', amount: 0, plan: 'Pro', refunds: 0, pick: 'bug', p: [0.04, 0.24, 0.72] },
+];
+const OPT = OUTS.slice(0, 3);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mini = (o) => `<span class="dl-mini" style="background:${o.bg};color:${o.c}">${o.ico}</span>`;
+
+// Thẻ dựng bằng hàm để vòng chạy và phần «Từng thẻ» dùng chung một markup.
+const cardInput = (tk) => `<div class="dl-card dl-in" data-node="input"><div class="dl-hd"><span class="dl-ico" style="background:#dbeafe;color:#2563eb">✉</span><div><b>Hộp thư hỗ trợ</b><small>Input</small></div><span class="tag" aria-hidden="true">II</span></div>
+  <div class="dl-msg"><b>${esc(tk.t)}</b><p>${esc(tk.m)}</p><div class="dl-chips"><span class="c1">Amount $${tk.amount}</span><span class="c2">Plan ${esc(tk.plan)}</span><span class="c3">Refunds ${tk.refunds}</span></div></div></div>`;
+const cardModel = () => `<div class="dl-card" data-node="model"><div class="dl-hd"><span class="dl-ico">⋮⋮</span><div><b>Ticket triage</b><small>Model nhỏ, nhanh</small></div><span class="tag">Typed output</span></div>
+  <div class="dl-choice"><span>Choice</span><output>Deciding…</output><i aria-hidden="true"></i></div>
+  <ul class="dl-opts">${OPT.map((o) => `<li data-k="${o.k}">${mini(o)}<span>${o.name}</span><span class="bar"><i></i></span><em></em></li>`).join('')}</ul></div>`;
+const cardRules = (th) => `<div class="dl-card" data-node="rules"><div class="dl-hd"><span class="dl-ico" style="background:#f4f4f5;color:#52525b">&lt;&gt;</span><div><b>Rules</b><small>Code, trước khi làm gì</small></div></div>
+  <ul class="dl-rules">
+    <li data-r="score"><span class="kw if">IF</span><span class="v">score</span><span class="op">≥</span><span class="v th">${th.toFixed(2)}</span><span class="st"></span></li>
+    <li data-r="amount"><span class="kw and">AND</span><span class="v">amount</span><span class="op">≤</span><span class="v">50</span><span class="st"></span></li>
+    <li data-r="refunds"><span class="kw and">AND</span><span class="v">refunds</span><span class="op">&lt;</span><span class="v">2</span><span class="st"></span></li>
+    <li><span class="kw then">THEN</span><span class="res" data-res="then">Act alone</span><span class="kw else">ELSE</span><span class="res" data-res="else">Ask a person</span></li>
+  </ul></div>`;
+const cardOut = (o) => `<div class="dl-card dl-out" data-node="${o.k}"><div class="dl-hd"><span class="dl-ico" style="background:${o.bg};color:${o.c}">${o.ico}</span><div><b>${o.name}</b><small>${o.sub}</small></div><span class="n" data-n="${o.k}">${o.n}</span></div></div>`;
+
+// Phần «Từng thẻ»: bản tĩnh của mỗi thẻ, ghi rõ vai.
+document.getElementById('dl-solo').innerHTML = [
+  [cardInput(TICKETS[0]), '<b>Thẻ đầu vào.</b> Tiêu đề, nội dung, chip dữ kiện (số tiền, gói, số lần hoàn) mà luật sẽ đọc.'],
+  [cardModel(), '<b>Thẻ model.</b> Đầu ra định kiểu: chỉ chọn trong danh sách cho trước, kèm độ tin của từng lựa chọn.'],
+  [cardRules(0.85), '<b>Thẻ luật.</b> IF / AND / THEN / ELSE viết bằng code. Mỗi dòng có chấm trạng thái: đang kiểm, đạt, trượt.'],
+  ...OUTS.map((o) => [cardOut(o), `<b>Thẻ kết quả «${o.name}».</b> Nơi hành động đi tới; bộ đếm nháy khi có ticket mới.`]),
+].map(([h, c]) => `<figure>${h}<figcaption>${c}</figcaption></figure>`).join('');
+// Bản tĩnh: model đã chọn xong, luật đã đạt.
+(() => { const s = document.getElementById('dl-solo'); const m = s.querySelector('[data-node="model"]');
+  m.querySelector('.dl-choice').classList.add('done'); m.querySelector('output').textContent = 'Refund';
+  m.querySelectorAll('.dl-opts li').forEach((li, i) => { li.querySelector('i').style.width = TICKETS[0].p[i] * 100 + '%'; li.querySelector('em').textContent = TICKETS[0].p[i].toFixed(2); li.classList.toggle('win', i === 0); });
+  s.querySelectorAll('[data-node="rules"] li[data-r]').forEach((li) => li.classList.add('pass')); s.querySelector('[data-res="then"]').classList.add('on'); })();
+
+// Vòng chạy
+const $ = (id) => document.getElementById(id);
+const board = $('dl-board'), svg = $('dl-wires');
+let th = 0.85, idx = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, timer = 0, run = 0, done = 0, alone = 0;
+const counts = Object.fromEntries(OUTS.map((o) => [o.k, o.n]));
+$('v-input').innerHTML = cardInput(TICKETS[0]);
+$('v-model').innerHTML = cardModel();
+$('v-rules').innerHTML = cardRules(th);
+$('v-outs').innerHTML = OUTS.map(cardOut).join('');
+const node = (k) => board.querySelector(`[data-node="${k}"]`);
+
+// Dây nối: mép phải thẻ nguồn → mép trái thẻ đích (dọc trên điện thoại), cong mềm, chấm tròn ở hai đầu.
+let wires = {};
+function anchor(el, side) { const b = board.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (side === 'r') return [r.right - b.left, r.top - b.top + r.height / 2];
+  if (side === 'l') return [r.left - b.left, r.top - b.top + r.height / 2];
+  if (side === 't') return [r.left - b.left + r.width / 2, r.top - b.top];
+  return [r.left - b.left + r.width / 2, r.bottom - b.top]; }
+function curve([x1, y1], [x2, y2], vert) {
+  if (vert) { const my = (y1 + y2) / 2; return `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`; }
+  const mx = (x1 + x2) / 2; return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; }
+function layout() {
+  const narrow = matchMedia('(max-width: 860px)').matches, bb = board.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${bb.width} ${bb.height}`);
+  const L = [], dots = [];
+  const add = (id, a, b, cls = '', vert = false) => { L.push(`<path id="w-${id}" class="${cls}" d="${curve(a, b, vert)}"/>`); dots.push(a, b); };
+  const inp = node('input'), mod = node('model'), rul = node('rules');
+  if (narrow) {
+    add('in-model', anchor(inp, 'b'), anchor(mod, 't'), '', true);
+    add('model-rules', anchor(mod, 'b'), anchor(rul, 't'), '', true);
+    add('rules-out', anchor(rul, 'b'), anchor(node('refund'), 't'), '', true);
+  } else {
+    add('in-model', anchor(inp, 'r'), anchor(mod, 'l'));
+    add('model-rules', anchor(mod, 'b'), anchor(rul, 't'), '', true);
+    OUTS.forEach((o) => add('rules-' + o.k, anchor(rul, 'r'), anchor(node(o.k), 'l')));
+  }
+  // Vòng Learn: từ thẻ kết quả cuối, chạy dưới đáy, về thẻ đầu vào.
+  const h = node('human'), [hx, hy] = anchor(h, 'b'), [ix, iy] = anchor(inp, 'b'), by = bb.height - 18;
+  L.push(`<path id="w-learn" class="dash" d="M${hx},${hy} L${hx},${by} L${ix},${by} L${ix},${iy}"/>`); dots.push([hx, hy], [ix, iy]);
+  svg.innerHTML = L.join('') + dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2"/>`).join('') + '<circle class="pulse" id="dl-pulse" r="4" opacity="0"/>';
+  wires = Object.fromEntries([...svg.querySelectorAll('path')].map((p) => [p.id.slice(2), p]));
+}
+new ResizeObserver(layout).observe(board);
+
+// Chấm sáng chạy dọc một dây.
+function travel(id, ms) { return new Promise((res) => {
+  const p = wires[id] || (id.startsWith('rules-') && wires['rules-out']); const dot = $('dl-pulse'); if (!p || !dot) return res();
+  p.classList.add('hot'); const len = p.getTotalLength(), t0 = performance.now(); dot.setAttribute('opacity', 1);
+  (function f(now) { const k = Math.min(1, (now - t0) / ms), pt = p.getPointAtLength(len * k); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+    if (k < 1) requestAnimationFrame(f); else { dot.setAttribute('opacity', 0); p.classList.remove('hot'); res(); } })(t0); }); }
+const wait = (ms) => new Promise((r) => { timer = setTimeout(r, ms); });
+const on = (k, v) => node(k).classList.toggle('on', v);
+
+async function step(my) {
+  const tk = TICKETS[idx % TICKETS.length]; idx++;
+  const alive = () => my === run;
+  // 1. Ticket mới vào
+  const msg = node('input').querySelector('.dl-msg'); msg.classList.add('out'); await wait(300); if (!alive()) return;
+  $('v-input').innerHTML = cardInput(tk); layout(); on('input', true); await wait(700); if (!alive()) return;
+  await travel('in-model', 650); on('input', false); if (!alive()) return;
+  // 2. Model phân loại
+  const m = node('model'), ch = m.querySelector('.dl-choice'); on('model', true); ch.classList.remove('done'); ch.querySelector('output').textContent = 'Deciding…';
+  m.querySelectorAll('.dl-opts li').forEach((li) => { li.classList.remove('win'); li.querySelector('i').style.width = '0'; li.querySelector('em').textContent = ''; });
+  await wait(500); if (!alive()) return;
+  m.querySelectorAll('.dl-opts li').forEach((li, i) => { li.querySelector('i').style.width = tk.p[i] * 100 + '%'; li.querySelector('em').textContent = tk.p[i].toFixed(2); });
+  await wait(800); if (!alive()) return;
+  const best = Math.max(...tk.p), win = OPT[tk.p.indexOf(best)];
+  m.querySelector(`li[data-k="${win.k}"]`).classList.add('win'); ch.classList.add('done'); ch.querySelector('output').textContent = win.name;
+  await wait(500); if (!alive()) return;
+  await travel('model-rules', 450); on('model', false); if (!alive()) return;
+  // 3. Luật kiểm từng dòng; dòng trượt đầu tiên dừng chuỗi AND.
+  const r = node('rules'); on('rules', true); r.querySelector('.th').textContent = th.toFixed(2);
+  const rows = [...r.querySelectorAll('li[data-r]')]; rows.forEach((li) => li.className = ''); r.querySelectorAll('.res').forEach((x) => x.classList.remove('on'));
+  const checks = { score: best >= th, amount: tk.amount <= 50, refunds: tk.refunds < 2 };
+  let ok = true;
+  for (const li of rows) { li.className = 'run'; await wait(420); if (!alive()) return; const pass = checks[li.dataset.r]; li.className = pass ? 'pass' : 'fail'; if (!pass) { ok = false; break; } }
+  r.querySelector(`[data-res="${ok ? 'then' : 'else'}"]`).classList.add('on');
+  await wait(450); if (!alive()) return;
+  // 4. Tới thẻ kết quả: tự làm theo lựa chọn của model, hoặc chuyển người.
+  const dest = ok ? win.k : 'human';
+  await travel('rules-' + dest, 600); on('rules', false); if (!alive()) return;
+  const card = node(dest); counts[dest]++; card.querySelector('.n').textContent = counts[dest]; card.classList.add('bump', 'on');
+  done++; if (ok) alone++;
+  $('dl-stat').textContent = `${done} ticket · ${alone} tự làm · ${done - alone} hỏi người`;
+  await wait(650); card.classList.remove('bump', 'on'); if (!alive()) return;
+  // 5. Learn: kết quả quay về đầu vào.
+  await travel('learn', 900); if (!alive()) return;
+  await wait(400); if (alive() && playing) step(my);
+}
+function restart() { run++; clearTimeout(timer); board.querySelectorAll('.dl-card.on').forEach((c) => c.classList.remove('on')); if (playing) step(run); }
+$('dl-play').addEventListener('click', (e) => { playing = !playing; e.currentTarget.textContent = playing ? 'Pause' : 'Play'; e.currentTarget.setAttribute('aria-pressed', playing); if (playing) restart(); else { run++; clearTimeout(timer); } });
+$('dl-next').addEventListener('click', () => { run++; clearTimeout(timer); const was = playing; playing = false; const my = run; step(my).then(() => { playing = was; if (was && my === run) restart(); }); });
+$('dl-th').addEventListener('input', (e) => { th = +e.target.value; $('dl-thv').textContent = th.toFixed(2); node('rules').querySelector('.th').textContent = th.toFixed(2); });
+$('dl-play').textContent = playing ? 'Pause' : 'Play'; $('dl-play').setAttribute('aria-pressed', playing);
+// Chỉ chạy khi khung đang trong màn hình.
+let seen = false;
+new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; layout(); if (playing) step(run); } }).observe($('dl'));
+</script>
+<script src="/search.js?v=e3b39182c0" defer></script><script src="/stats.js?v=e3b39182c0" defer></script>
+</body>
+</html>
