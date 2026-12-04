@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6 kiểu danh sách — chọn đúng khung cho từng việc — uiux-asset</title>
+<meta name="description" content="Sáu khung danh sách dùng chung một bộ thiết kế: Registry, Operational Worklist, Process Tracker, Master–Detail, Analytical List, Catalog. Mỗi khung chạy thật, bấm được, có tiêu đề dính khi cuộn.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=d31c697dca">
+<style>
+.md-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+/* khung sản phẩm: màu chữ navy, nhấn xanh mòng két, luôn nền sáng */
+.la { --ink: #1f2d44; --ink2: #4a5b70; --ink3: #56657a; --teal: #1f6f6a; --tealbg: #d9f5ee; --line: #e3e8ee; --soft: #f5f7fa; --warn: #b45309; --warnbg: #fdecd2; --bad: #b4231f; --badbg: #fde7e5; --ok: #1f7a4a; --okbg: #e6f4ec; --blue: #dbe7f7;
+  color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; font: 15px/1.45 "Inter", var(--aw-font); min-width: 0; max-width: 100%; }
+.la * { box-sizing: border-box; }
+.la h3 { margin: 0; }
+.la .kick { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+.la .ttl { font-size: 26px; font-weight: 500; margin: 4px 0 18px; }
+/* chọn khung: 6 thẻ */
+.pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pick button { all: unset; cursor: pointer; display: block; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--aw-line, #ddd); background: var(--aw-surface, #fff); }
+.pick button:hover { border-color: var(--aw-ink-3, #999); }
+.pick button:focus-visible { outline: 2px solid var(--aw-ink, #111); outline-offset: 2px; }
+.pick button[aria-pressed=true] { border-color: var(--aw-ink, #111); box-shadow: 0 0 0 1px var(--aw-ink, #111); }
+.pick b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.pick span { display: block; font-size: 13px; color: var(--aw-ink-2, #555); }
+.pick em { display: block; font-style: normal; font-size: 12px; margin-top: 6px; color: var(--aw-ink-3, #777); }
+.why { margin: 0; font-size: 14px; color: var(--aw-ink-2, #555); }
+/* điểm chung của cả 6 khung: ô, chip, nút, tiêu đề dính */
+.la .chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.chip.ok { background: var(--okbg); color: var(--ok); } .chip.warn { background: var(--warnbg); color: var(--warn); } .chip.bad { background: var(--badbg); color: var(--bad); } .chip.mute { background: var(--soft); color: var(--ink3); } .chip.blue { background: var(--blue); color: #25456b; }
+.btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 1px solid var(--line); background: #fff; color: var(--ink); white-space: nowrap; }
+.btn:hover { background: var(--soft); } .btn:focus-visible, .la input:focus-visible, .la select:focus-visible, .la [tabindex]:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.btn.pri { background: var(--teal); border-color: var(--teal); color: #fff; } .btn.pri:hover { background: #185a56; }
+.la input[type=search] { height: 36px; min-width: 0; width: 240px; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 14px; }
+.bar .sp { flex: 1; }
+.cnt { font-size: 13px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.stk { position: sticky; top: 0; z-index: 2; background: #fff; }   /* thanh lọc / tiêu đề dính khi cuộn trong khung */
+.scr { max-height: 380px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+.empty { padding: 28px; text-align: center; color: var(--ink3); font-size: 14px; }
+/* 01 Registry */
+.rg table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.rg th { position: sticky; top: 0; z-index: 2; background: var(--soft); text-align: left; font-size: 12px; font-weight: 600; color: var(--ink3); padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; }
+.rg th[aria-sort]::after { content: ' ▲'; font-size: 9px; } .rg th[aria-sort=descending]::after { content: ' ▼'; }
+.rg td { padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rg tr:nth-child(even) td { background: #fafbfc; } .rg tr:hover td { background: var(--tealbg); }
+.rg td:first-child, .rg th:first-child { position: sticky; left: 0; z-index: 1; background: inherit; color: var(--ink3); width: 44px; }
+.rg th:first-child { z-index: 3; background: var(--soft); } .rg td:first-child { background: #fff; }
+.rg .nm { font-weight: 600; }
+/* 02 Worklist */
+.wl .kp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.wl .kp button { all: unset; cursor: pointer; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; display: block; }
+.wl .kp button[aria-pressed=true] { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.wl .kp b { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; } .wl .kp span { font-size: 13px; color: var(--ink3); }
+.wl .kp .k1 b { color: var(--warn); } .wl .kp .k3 b { color: var(--bad); }
+.wl .row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.wl .row:last-child { border-bottom: 0; }
+.wl .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); } .wl .dot.hi { background: var(--bad); } .wl .dot.lo { background: #9aa8b8; }
+.wl .t { font-weight: 600; } .wl .t small { display: block; font-weight: 400; color: var(--ink3); font-size: 13px; }
+.wl .acts { display: flex; gap: 6px; }
+/* 03 Tracker */
+.tk .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tk .col { background: var(--soft); border-radius: 12px; padding: 10px; min-height: 220px; }
+.tk .col h4 { margin: 2px 4px 10px; font-size: 13px; font-weight: 600; color: var(--ink2); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.tk .col.jam { background: #fff7ec; box-shadow: inset 0 0 0 1px #f3d3a3; }
+.tk .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.tk .card b { display: block; font-size: 14px; } .tk .card small { display: block; color: var(--ink3); font-size: 12px; margin: 2px 0 8px; }
+.tk .card .btn { height: 28px; font-size: 12px; }
+/* 04 Master-Detail */
+.md { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 14px; }
+.md .ls { display: grid; gap: 8px; align-content: start; max-height: 400px; overflow: auto; }
+.md .ls button { all: unset; cursor: pointer; display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.md .ls button:hover { background: var(--soft); } .md .ls button[aria-current=true] { background: var(--tealbg); border-color: #9ad8c8; }
+.md .ls b { display: block; font-size: 14px; } .md .ls small { color: var(--ink3); font-size: 12px; }
+.md .dt { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+.md .dt h4 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+.md dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; margin: 14px 0 18px; font-size: 14px; } .md dt { color: var(--ink3); } .md dd { margin: 0; font-weight: 500; }
+.md .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+/* 05 Analytical */
+.an .top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+.an .box { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.an .box h4 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.an .bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; }
+.an .bars button { all: unset; cursor: pointer; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; font-size: 11px; color: var(--ink3); }
+.an .bars i { display: block; width: 100%; background: #6f96aa; border-radius: 4px 4px 0 0; transition: height .35s ease; } .an .bars button:hover i { background: #4f7f96; } .an .bars button[aria-pressed=true] i { background: var(--teal); }
+.an .dn { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.an .ring { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; flex: none; } .an .ring span { width: 70px; height: 70px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+.an .lg { font-size: 12px; color: var(--ink2); display: grid; gap: 4px; } .an .lg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.an table { width: 100%; border-collapse: collapse; font-size: 14px; } .an th { text-align: left; font-size: 12px; color: var(--ink3); padding: 8px 10px; border-bottom: 1px solid var(--line); } .an td { padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; } .an td:last-child, .an th:last-child { text-align: right; }
+/* 06 Catalog */
+.ct .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ct .chips button { all: unset; cursor: pointer; height: 30px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 15px; font-size: 13px; }
+.ct .chips button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); } .ct .chips button:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.ct .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.ct .it { border: 1px solid var(--line); border-radius: 12px; padding: 10px; position: relative; background: #fff; }
+.ct .it[aria-selected=true] { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.ct .ph { height: 84px; border-radius: 8px; margin-bottom: 10px; } .ct .it b { display: block; font-size: 14px; } .ct .it small { color: var(--ink3); font-size: 12px; } .ct .it .pr { display: block; margin-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ct .it .btn { position: absolute; top: 16px; right: 16px; height: 26px; padding: 0 8px; font-size: 12px; }
+@media (max-width: 760px) {
+  .la { padding: 14px; } .pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pick span, .pick em { display: none; }
+  .la input[type=search] { width: 100%; }
+  .wl .kp b { font-size: 22px; } .wl .row { grid-template-columns: 10px minmax(0, 1fr); } .wl .row .acts, .wl .row .chip { grid-column: 2; justify-self: start; }
+  .tk .cols { grid-template-columns: 1fr; } .tk .col { min-height: 0; }
+  .md { grid-template-columns: 1fr; } .md .ls { max-height: 200px; }
+  .an .top { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .an .bars i { transition: none; } }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=d31c697dca"></script>
+<div class="md-page">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">6 khung · cùng bộ thiết kế</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(36px,6vw,80px)">6 kiểu danh sách</h1>
+    <p class="aw-lead">Mỗi màn danh sách trả lời một câu hỏi khác nhau: tra cứu, xử lý việc, theo dõi tiến trình, xem chi tiết liên tục, hiểu số liệu, hay chọn đối tượng. Chọn khung theo câu hỏi, rồi dùng chung chip, nút, ô lọc và tiêu đề dính.</p>
+    <p class="aw-lead" style="font-size:14px">Từ ảnh 6 thẻ khung danh sách owner gửi ở phòng Hang uiux-giatbh. Dữ liệu mẫu là mua hàng và nhà cung cấp, không phải dữ liệu thật. Mọi danh sách dài cuộn trong khung mà thanh lọc hoặc tiêu đề vẫn dính.</p>
+  </div>
+  <div class="pick" id="pick" role="group" aria-label="Chọn khung danh sách"></div>
+  <p class="why" id="why"></p>
+  <section class="la" aria-label="Bản xem thử">
+    <div class="kick" id="kick"></div><h3 class="ttl" id="ttl"></h3>
+    <div id="out"></div>
+  </section>
+</div>
+</main>
+<script>
+// Các phần của pattern (sổ patterns.json trỏ tới các id này): registry, worklist, tracker, master-detail, analytical, catalog.
+const E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const VARIANTS = [
+  { id: 'registry', vi: 'Registry List', n: '01', d: 'Tra cứu, quản lý dữ liệu gốc. Ưu tiên mật độ thông tin.', ex: 'VD: Danh mục nhà cung cấp, vật tư.', kick: 'Dữ liệu gốc', ttl: 'Danh mục nhà cung cấp', why: 'Bảng dày: tiêu đề cột và cột # dính khi cuộn, bấm tiêu đề để sắp xếp, ô tìm lọc ngay. Mắt đọc dọc để so sánh.' },
+  { id: 'worklist', vi: 'Operational Worklist', n: '02', d: 'Tập trung việc cần xử lý, ưu tiên và ngoại lệ.', ex: 'VD: Duyệt đối tác, duyệt PR.', kick: 'Việc của tôi', ttl: 'Duyệt đối tác và PR', why: 'Ba số lớn là bộ lọc. Chấm màu = mức ưu tiên; duyệt hoặc từ chối là xong một dòng, số tự giảm. Thanh số dính ở đầu.' },
+  { id: 'tracker', vi: 'Process Tracker', n: '03', d: 'Quan sát tiến trình, giai đoạn và điểm tắc nghẽn.', ex: 'VD: Gói thầu, hợp đồng, giao hàng.', kick: 'Tiến trình', ttl: 'Gói thầu theo giai đoạn', why: 'Mỗi cột một giai đoạn. Cột nào dồn từ 4 thẻ trở lên tô cam = điểm tắc. Bấm «Chuyển →» để đẩy thẻ sang giai đoạn kế.' },
+  { id: 'master-detail', vi: 'Master–Detail', n: '04', d: 'Xem và xử lý liên tục mà không phải chuyển trang.', ex: 'VD: Báo giá, hóa đơn, hồ sơ đăng ký.', kick: 'Xử lý liên tục', ttl: 'Báo giá chờ phản hồi', why: 'Trái là danh sách, phải là chi tiết của mục đang chọn. Mũi tên lên xuống đổi mục; điện thoại xếp chồng.' },
+  { id: 'analytical', vi: 'Analytical List', n: '05', d: 'Hiểu dữ liệu trước, sau đó truy xuất chi tiết.', ex: 'VD: Kế hoạch chi phí, ngân sách.', kick: 'Kế hoạch chi phí', ttl: 'Chi phí theo tháng', why: 'Biểu đồ cột và vòng tròn đứng trên bảng. Bấm một cột để lọc bảng theo tháng; bấm lần nữa để bỏ lọc.' },
+  { id: 'catalog', vi: 'Catalog / Collection', n: '06', d: 'Khám phá, nhận diện và lựa chọn đối tượng.', ex: 'VD: Sản phẩm NCC, sàn vật tư.', kick: 'Danh mục vật tư', ttl: 'Sản phẩm nhà cung cấp', why: 'Lưới thẻ có ảnh; chip lọc nhóm dính ở đầu, bấm «Chọn» để gom vào giỏ, số đếm ở thanh trên.' },
+];   // khớp patterns.json (test-patterns)
+const SUP = [
+  ['NCC-0101', 'Thép Hòa Phát Bắc', 'Vật liệu xây dựng', 'Hà Nội', 'Đang hoạt động', 4.6, 12480], ['NCC-0102', 'Xi măng Sông Gianh', 'Vật liệu xây dựng', 'Quảng Bình', 'Đang hoạt động', 4.2, 8310],
+  ['NCC-0103', 'Điện Cơ Thống Nhất', 'Thiết bị điện', 'TP.HCM', 'Đang hoạt động', 4.8, 15200], ['NCC-0104', 'Nhựa Bình Minh', 'Ống nước', 'TP.HCM', 'Tạm ngưng', 3.1, 2150],
+  ['NCC-0105', 'Sơn Jotun Việt', 'Sơn', 'Đồng Nai', 'Đang hoạt động', 4.5, 6770], ['NCC-0106', 'Gạch Viglacera', 'Vật liệu xây dựng', 'Bắc Ninh', 'Chờ duyệt', 0, 0],
+  ['NCC-0107', 'Cáp Cadivi', 'Thiết bị điện', 'TP.HCM', 'Đang hoạt động', 4.7, 9980], ['NCC-0108', 'Kính Việt Nhật', 'Kính', 'Bình Dương', 'Đang hoạt động', 4.0, 3560],
+  ['NCC-0109', 'Bê tông Lafarge', 'Vật liệu xây dựng', 'Đồng Nai', 'Tạm ngưng', 3.4, 1890], ['NCC-0110', 'Thang máy Thiên Nam', 'Thiết bị', 'Hà Nội', 'Đang hoạt động', 4.3, 7250],
+  ['NCC-0111', 'Cửa nhôm Xingfa VN', 'Cửa', 'Hải Phòng', 'Chờ duyệt', 0, 0], ['NCC-0112', 'Đèn Rạng Đông', 'Thiết bị điện', 'Hà Nội', 'Đang hoạt động', 4.4, 5340],
+];
+const WORK = [
+  { t: 'Duyệt đối tác «Gạch Viglacera»', s: 'Hồ sơ đủ, chờ Ban mua hàng', p: 'hi', x: 'Quá hạn 2 ngày' }, { t: 'PR-2041 · Thép cây D16', s: '320 triệu · Dự án A', p: 'hi', x: '' },
+  { t: 'Duyệt đối tác «Cửa nhôm Xingfa VN»', s: 'Thiếu giấy phép kinh doanh', p: 'mid', x: 'Thiếu hồ sơ' }, { t: 'PR-2044 · Sơn ngoại thất', s: '85 triệu · Dự án B', p: 'mid', x: '' },
+  { t: 'PR-2046 · Dây cáp điện 3x4', s: '140 triệu · Dự án A', p: 'lo', x: '' }, { t: 'PR-2049 · Đèn chiếu sáng', s: '60 triệu · Dự án C', p: 'lo', x: '' },
+];
+const TK0 = [
+  { n: 'Gói thầu cung cấp thép', s: '1,2 tỷ · Dự án A', c: 0 }, { n: 'Gói thầu sơn', s: '300 triệu · Dự án B', c: 0 }, { n: 'Gói thầu điện nhẹ', s: '750 triệu · Dự án C', c: 0 }, { n: 'Gói thầu cửa nhôm', s: '980 triệu · Dự án A', c: 0 }, { n: 'Gói thầu kính', s: '410 triệu · Dự án B', c: 0 },
+  { n: 'Hợp đồng bê tông', s: '2,4 tỷ · Dự án A', c: 1 }, { n: 'Hợp đồng gạch', s: '620 triệu · Dự án C', c: 1 },
+  { n: 'Giao xi măng đợt 3', s: '12 xe · Dự án A', c: 2 },
+];
+const STAGES = ['Đang thầu', 'Đang ký hợp đồng', 'Đang giao hàng'];
+const QUOTE = [
+  { id: 'BG-310', n: 'Báo giá thép cây', v: 'Thép Hòa Phát Bắc', a: '1.240.000.000 ₫', d: '12/12/2026', st: 'Chờ phản hồi' }, { id: 'BG-311', n: 'Báo giá cáp điện', v: 'Cáp Cadivi', a: '486.000.000 ₫', d: '14/12/2026', st: 'Chờ phản hồi' },
+  { id: 'BG-312', n: 'Báo giá sơn', v: 'Sơn Jotun Việt', a: '215.000.000 ₫', d: '15/12/2026', st: 'Đang đàm phán' }, { id: 'BG-313', n: 'Báo giá đèn', v: 'Đèn Rạng Đông', a: '98.500.000 ₫', d: '18/12/2026', st: 'Chờ phản hồi' },
+  { id: 'BG-314', n: 'Báo giá kính cường lực', v: 'Kính Việt Nhật', a: '372.000.000 ₫', d: '20/12/2026', st: 'Đang đàm phán' },
+];
+const COST = [['T7', 420], ['T8', 510], ['T9', 460], ['T10', 640], ['T11', 580], ['T12', 710]];
+const COSTROWS = [['T7', 'Vật liệu', 300], ['T7', 'Nhân công', 120], ['T8', 'Vật liệu', 350], ['T8', 'Nhân công', 160], ['T9', 'Vật liệu', 310], ['T9', 'Nhân công', 150], ['T10', 'Vật liệu', 470], ['T10', 'Nhân công', 170], ['T11', 'Vật liệu', 400], ['T11', 'Nhân công', 180], ['T12', 'Vật liệu', 520], ['T12', 'Nhân công', 190]];
+const GOODS = [
+  ['Thép cây D16', 'Vật liệu', '18.400 ₫/kg', '#dbe7f7'], ['Xi măng PCB40', 'Vật liệu', '92.000 ₫/bao', '#e9e7df'], ['Gạch ốp 60x60', 'Vật liệu', '210.000 ₫/m²', '#e6efe6'], ['Cáp điện 3x4', 'Điện', '38.000 ₫/m', '#dbe7f7'],
+  ['Đèn LED 18W', 'Điện', '125.000 ₫/bộ', '#e9e7df'], ['Ổ cắm đôi', 'Điện', '64.000 ₫/cái', '#e6efe6'], ['Sơn ngoại thất 18L', 'Sơn', '1.850.000 ₫/thùng', '#dbe7f7'], ['Sơn lót kháng kiềm', 'Sơn', '1.420.000 ₫/thùng', '#e9e7df'], ['Ống nhựa PVC D90', 'Ống nước', '56.000 ₫/m', '#e6efe6'],
+];
+const ST = { 'Đang hoạt động': 'ok', 'Tạm ngưng': 'mute', 'Chờ duyệt': 'warn', 'Chờ phản hồi': 'warn', 'Đang đàm phán': 'blue' };
+const st = (x) => `<span class="chip ${ST[x] || 'mute'}">${E(x)}</span>`;
+const fmt = (n) => n.toLocaleString('vi-VN');
+
+// Trạng thái của từng khung (đổi khung rồi quay lại vẫn giữ lọc)
+const S = { sort: { k: 1, dir: 1 }, q: '', kp: 'all', gone: [], tk: TK0.map((x) => ({ ...x })), md: 0, month: null, cat: 'Tất cả', pick: [] };
+
+const R = {
+  registry() {
+    const cols = [[1, 'Nhà cung cấp'], [2, 'Nhóm'], [3, 'Tỉnh'], [4, 'Trạng thái'], [5, 'Điểm'], [6, 'Đơn hàng']];
+    let rows = SUP.filter((r) => (r[0] + ' ' + r[1] + ' ' + r[2] + ' ' + r[3]).toLowerCase().includes(S.q.toLowerCase()));
+    const { k, dir } = S.sort; rows = rows.slice().sort((a, b) => (typeof a[k] === 'number' ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]), 'vi')) * dir);
+    return `<div class="rg"><div class="bar"><input type="search" id="q" placeholder="Tìm tên, nhóm, tỉnh…" aria-label="Tìm nhà cung cấp" value="${E(S.q)}"><span class="sp"></span><span class="cnt">${rows.length} / ${SUP.length} nhà cung cấp</span></div>
+      <div class="scr"><table><thead><tr><th scope="col">#</th>${cols.map(([i, n]) => `<th scope="col" data-k="${i}" tabindex="0"${S.sort.k === i ? ` aria-sort="${S.sort.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${n}</th>`).join('')}</tr></thead><tbody>
+      ${rows.map((r) => `<tr><td>${r[0].slice(4)}</td><td class="nm">${E(r[1])}</td><td>${E(r[2])}</td><td>${E(r[3])}</td><td>${st(r[4])}</td><td>${r[5] ? r[5].toFixed(1) : '–'}</td><td>${r[6] ? fmt(r[6]) : '–'}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Không có kết quả</td></tr>'}</tbody></table></div></div>`;
+  },
+  worklist() {
+    const left = WORK.map((x, i) => ({ ...x, i })).filter((x) => !S.gone.includes(x.i));
+    const n = { all: left.length, ex: left.filter((x) => x.x).length, hi: left.filter((x) => x.p === 'hi').length };
+    const show = left.filter((x) => S.kp === 'all' || (S.kp === 'ex' && x.x) || (S.kp === 'hi' && x.p === 'hi'));
+    const kb = (id, c, label, v) => `<button type="button" class="${c}" data-kp="${id}" aria-pressed="${S.kp === id}"><b>${v}</b><span>${label}</span></button>`;
+    return `<div class="wl"><div class="kp stk">${kb('all', 'k1', 'Chờ xử lý', n.all)}${kb('ex', 'k2', 'Ngoại lệ', n.ex)}${kb('hi', 'k3', 'Ưu tiên cao', n.hi)}</div>
+      <div class="scr">${show.map((x) => `<div class="row"><span class="dot ${x.p === 'mid' ? '' : x.p}" title="Ưu tiên ${x.p === 'hi' ? 'cao' : x.p === 'mid' ? 'vừa' : 'thấp'}"></span><div class="t">${E(x.t)}<small>${E(x.s)}</small></div>${x.x ? `<span class="chip ${x.p === 'hi' ? 'bad' : 'warn'}">${E(x.x)}</span>` : '<span></span>'}<div class="acts"><button class="btn" type="button" data-no="${x.i}">Từ chối</button><button class="btn pri" type="button" data-ok="${x.i}">Duyệt</button></div></div>`).join('') || '<div class="empty">Hết việc. Không còn mục nào trong bộ lọc này.</div>'}</div></div>`;
+  },
+  tracker() {
+    return `<div class="tk"><div class="cols">${STAGES.map((nm, c) => { const cs = S.tk.filter((x) => x.c === c); const jam = cs.length >= 4;
+      return `<div class="col${jam ? ' jam' : ''}"><h4>${nm}<span class="chip ${jam ? 'warn' : 'mute'}">${cs.length}${jam ? ' · tắc' : ''}</span></h4>${cs.map((x, i) => `<div class="card"><b>${E(x.n)}</b><small>${E(x.s)}</small>${c < 2 ? `<button class="btn" type="button" data-mv="${S.tk.indexOf(x)}">Chuyển →</button>` : '<span class="chip ok">Đang giao</span>'}</div>`).join('') || '<p class="empty">Trống</p>'}</div>`; }).join('')}</div></div>`;
+  },
+  'master-detail'() {
+    const q = QUOTE[S.md];
+    return `<div class="md"><div class="ls" role="listbox" aria-label="Danh sách báo giá" tabindex="0">${QUOTE.map((x, i) => `<button type="button" role="option" data-md="${i}" aria-current="${i === S.md}"><b>${E(x.n)}</b><small>${x.id} · ${E(x.v)}</small></button>`).join('')}</div>
+      <div class="dt"><h4>${E(q.n)}</h4>${st(q.st)}<dl><dt>Mã</dt><dd>${q.id}</dd><dt>Nhà cung cấp</dt><dd>${E(q.v)}</dd><dt>Giá trị</dt><dd>${q.a}</dd><dt>Hạn phản hồi</dt><dd>${q.d}</dd></dl>
+      <div class="acts"><button class="btn pri" type="button">Chấp nhận</button><button class="btn" type="button">Đề nghị lại</button></div></div></div>`;
+  },
+  analytical() {
+    const m = S.month, max = Math.max(...COST.map((c) => c[1]));
+    const rows = COSTROWS.filter((r) => !m || r[0] === m), tot = rows.reduce((a, r) => a + r[2], 0), mat = rows.filter((r) => r[1] === 'Vật liệu').reduce((a, r) => a + r[2], 0), pct = Math.round(mat / tot * 100);
+    return `<div class="an"><div class="top"><div class="box"><h4>Chi phí theo tháng (triệu ₫)</h4><div class="bars">${COST.map(([k, v]) => `<button type="button" data-mo="${k}" aria-pressed="${m === k}" aria-label="${k}: ${v} triệu"><span>${v}</span><i style="height:${Math.round(v / max * 100)}%"></i>${k}</button>`).join('')}</div></div>
+      <div class="box"><h4>Cơ cấu ${m || 'cả kỳ'}</h4><div class="dn"><div class="ring" style="background:conic-gradient(#1f6f6a 0 ${pct}%,#cfe3df ${pct}% 100%)"><span>${pct}%</span></div><div class="lg"><span><i style="background:#1f6f6a"></i>Vật liệu</span><span><i style="background:#cfe3df"></i>Nhân công</span></div></div></div></div>
+      <div class="scr"><table><thead><tr><th class="stk">Tháng</th><th class="stk">Hạng mục</th><th class="stk">Triệu ₫</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}<tr><td colspan="2"><b>Tổng</b></td><td><b>${tot}</b></td></tr></tbody></table></div></div>`;
+  },
+  catalog() {
+    const cats = ['Tất cả', ...new Set(GOODS.map((g) => g[1]))];
+    const list = GOODS.filter((g) => S.cat === 'Tất cả' || g[1] === S.cat);
+    return `<div class="ct"><div class="bar stk"><div class="chips" role="group" aria-label="Lọc theo nhóm">${cats.map((c) => `<button type="button" data-cat="${E(c)}" aria-pressed="${S.cat === c}">${E(c)}</button>`).join('')}</div><span class="sp"></span><span class="cnt">Đã chọn ${S.pick.length}</span></div>
+      <div class="g">${list.map((g) => { const on = S.pick.includes(g[0]); return `<div class="it" aria-selected="${on}"><div class="ph" style="background:${g[3]}"></div><b>${E(g[0])}</b><small>${E(g[1])}</small><span class="pr">${E(g[2])}</span><button class="btn${on ? ' pri' : ''}" type="button" data-pk="${E(g[0])}" aria-pressed="${on}">${on ? 'Đã chọn' : 'Chọn'}</button></div>`; }).join('')}</div></div>`;
+  },
+};
+
+let cur = 'registry';
+const out = document.getElementById('out');
+const draw = () => {
+  const v = VARIANTS.find((x) => x.id === cur);
+  document.getElementById('kick').textContent = v.kick; document.getElementById('ttl').textContent = v.ttl; document.getElementById('why').textContent = v.why;
+  out.innerHTML = R[cur]();
+  document.querySelectorAll('#pick button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === cur)));
+};
+const redraw = (keep) => { const a = document.activeElement, id = a && a.id, k = a && a.dataset && a.dataset.k; draw(); if (id === 'q') { const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } else if (k) { const t = out.querySelector(`[data-k="${k}"]`); if (t) t.focus(); } };
+document.getElementById('pick').innerHTML = VARIANTS.map((v) => `<button type="button" data-v="${v.id}" aria-pressed="false"><b>${v.n}. ${v.vi}</b><span>${v.d}</span><em>${v.ex}</em></button>`).join('');
+document.getElementById('pick').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { cur = b.dataset.v; history.replaceState(null, '', '?v=' + cur); draw(); } });
+out.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; redraw(); } });
+const sortBy = (th) => { const k = +th.dataset.k; S.sort = { k, dir: S.sort.k === k ? -S.sort.dir : 1 }; redraw(); };
+out.addEventListener('keydown', (e) => {
+  const th = e.target.closest('th[data-k]'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th); }
+  if (cur === 'master-detail' && e.target.closest('.ls') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); S.md = Math.min(QUOTE.length - 1, Math.max(0, S.md + (e.key === 'ArrowDown' ? 1 : -1))); draw(); const b = out.querySelector('[aria-current=true]'); if (b) { b.focus(); } }
+});
+out.addEventListener('click', (e) => {
+  const t = e.target.closest('button,th'); if (!t) return; const d = t.dataset;
+  if (d.k) sortBy(t);
+  else if (d.kp) { S.kp = d.kp; draw(); }
+  else if (d.ok || d.no) { S.gone.push(+(d.ok || d.no)); draw(); }
+  else if (d.mv) { S.tk[+d.mv].c += 1; draw(); }
+  else if (d.md) { S.md = +d.md; draw(); }
+  else if (d.mo) { S.month = S.month === d.mo ? null : d.mo; draw(); }
+  else if (d.cat) { S.cat = d.cat; draw(); }
+  else if (d.pk) { S.pick = S.pick.includes(d.pk) ? S.pick.filter((x) => x !== d.pk) : S.pick.concat(d.pk); draw(); }
+});
+const want = new URLSearchParams(location.search).get('v'); if (VARIANTS.some((x) => x.id === want)) cur = want;
+draw();
+</script>
+<script src="/search.js?v=d31c697dca" defer></script><script src="/stats.js?v=d31c697dca" defer></script>
+</body>
+</html>

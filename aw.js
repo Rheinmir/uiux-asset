@@ -34,6 +34,7 @@
       ['patterns/taste.html', 'Hero và màn app', 'Hero website và màn app có gu', 11],
       ['patterns/codex-plugins.html', 'Codex · đồ thị plugin', 'Danh sách theo nhóm + đồ thị phát sáng mọc thêm nút', 98],
       ['patterns/policy-list.html', 'Danh sách chính sách', 'Một mục một khối, giá trị là tiêu điểm: bảng, thẻ giá trị, bento', 96],
+      ['patterns/list-archetypes.html', '6 kiểu danh sách', 'Registry, Worklist, Tracker, Master–Detail, Analytical, Catalog', 6],
       ['patterns/aviro.html', 'Aviro · đặt vé máy bay', 'Dashboard đặt vé: bản đồ chấm, lọc chuyến, đổi bảng màu cả app', 98],
       ['halvo/', 'Nesta', 'Dashboard nhà thông minh', 0],
       ['notebook/', 'Sổ tay', 'App sổ tay giấy, 4 nhóm chức năng', 0],
