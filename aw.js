@@ -62,6 +62,7 @@
       ['patterns/mascot.html', 'Linh vật bot', '20 trạng thái avatar agent, CSS thuần', 20],
       ['patterns/thinking-dots.html', 'Đang nghĩ', '8 nhịp chấm sáng chờ trợ lý AI', 8],
       ['patterns/decision-loop.html', 'Vòng quyết định AI', 'Model → luật → tự làm hay hỏi người', 7],
+      ['patterns/rig-hud.html', 'Màn Rig game idle', 'Bo mạch core, tab nâng cấp, tiến độ job', 7],
       ['patterns/plush.html', 'Linh vật lông', '12 thú bông SVG, mỗi con một vai agent', 12],
       ['patterns/server-lift.html', 'Máy chủ mở nắp', 'Minh hoạ đẳng cự, nắp nhấc, lõi sáng', 2],
       ['patterns/sound.html', 'Chuyển động và âm thanh', 'Luồng app có âm thanh UI', 11],

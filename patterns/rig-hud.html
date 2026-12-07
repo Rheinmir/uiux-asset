@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Màn Rig game idle — uiux-asset</title>
+<meta name="description" content="Màn hình chính của game idle «Chip rig» trên điện thoại: bo mạch lưới 4×4, ô mô-đun khoá, thanh Billing và Users, dải 48 ô tiến độ job, 3 tab Compute / Thermal / Ingress và thẻ nâng cấp. Chạy thật: bấm Play, mua core, mở khoá clock. HTML + CSS + JS thuần.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=d31c697dca">
+<style>
+.rg-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.rg-page a { color: inherit; }
+.rg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rg-bar button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--aw-line, #ddd); background: transparent; color: inherit; font: 500 14px/1 var(--aw-font); cursor: pointer; }
+.rg-bar button[aria-pressed="true"] { background: #0e3f45; border-color: #0e3f45; color: #fff; }
+.rg-stat { font: 500 13px/1.4 var(--aw-font); opacity: .75; font-variant-numeric: tabular-nums; }
+.rg-wrap { display: grid; gap: 24px; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .rg-wrap { grid-template-columns: minmax(0, 1fr); } }
+.rg-fit { width: 100%; max-width: 540px; margin: 0 auto; overflow: hidden; border-radius: 22px; background: #000; }
+.rg-scale { width: 540px; height: 960px; transform-origin: 0 0; }
+
+/* Màn game: tối cố định, không theo theme của site. Toạ độ theo khung 540 × 960 (khung gốc 1080 × 1920 chia đôi). */
+.rig { --bg: #05080a; --cy: #5fd9de; --gn: #3ddc84; --ink: #e8f1f2; --dim: #7f8b90; --line: #262e34; --amb: #f0a23c; --bl: #4f8df0;
+  position: relative; width: 540px; height: 960px; overflow: hidden; background: var(--bg); color: var(--ink);
+  font: 500 14px/1.2 "Chakra Petch", "Rajdhani", "Barlow Semi Condensed", ui-monospace, Menlo, monospace; }
+.rig *, .rig *::before, .rig *::after { box-sizing: border-box; }
+.rig button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+.rig .a { position: absolute; }
+div.rig::before { content: ""; position: absolute; inset: 66px 0 0; background-image: linear-gradient(rgba(95,217,222,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(95,217,222,.05) 1px, transparent 1px); background-size: 27px 27px; }
+.rig .hd { top: 8px; left: 0; width: 540px; text-align: center; }
+.rig .hd b { display: block; font-size: 21px; letter-spacing: 5px; font-weight: 700; }
+.rig .hd small { display: block; margin-top: 3px; font-size: 11px; letter-spacing: 3px; color: var(--dim); }
+.rig .hd output { display: block; margin-top: 1px; font-size: 24px; font-weight: 700; color: var(--gn); }
+.rig .cash { top: 12px; left: 400px; width: 124px; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 6px; border: 1px solid #1f6f45; border-radius: 12px; background: #0c2418; }
+.rig .cash i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--gn); color: #052414; }
+.rig .cash output { font-size: 22px; font-weight: 700; color: #b5f3cf; font-variant-numeric: tabular-nums; }
+.rig .bill { top: 71px; left: 166px; width: 205px; height: 24px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border: 2px solid var(--gn); border-radius: 99px; background: #05100a; font-size: 12px; letter-spacing: 2px; }
+.rig .bill b { font-size: 16px; color: #b5f3cf; letter-spacing: 1px; } .rig .bill small { font-size: 10px; color: var(--dim); }
+.rig .belt { top: 82px; left: 371px; width: 90px; height: 28px; border-top: 3px dashed var(--gn); border-right: 3px dashed var(--gn); }
+.rig .belt::after { content: ""; position: absolute; right: -9px; top: -13px; border: 7px solid transparent; border-bottom: 10px solid var(--gn); border-top: 0; }
+.rig .cores-n { top: 112px; left: 0; width: 540px; text-align: center; font-size: 12px; letter-spacing: 2px; color: var(--dim); }
+.rig .cores-n b { color: var(--amb); font-size: 14px; }
+.rig .stem { top: 94px; left: 269px; width: 2px; height: 44px; background: var(--gn); }
+
+.rig .mod { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1.5px dashed #3a444b; border-radius: 4px; background: rgba(8,12,15,.85); color: var(--dim); letter-spacing: 2px; font-size: 12px; text-align: center; }
+.rig .mod b { font-size: 12px; font-weight: 600; } .rig .mod span { font-size: 13px; color: #aab5ba; letter-spacing: 0; }
+.rig .mod.open { border-style: solid; border-color: #2f7f84; color: var(--cy); background: #07181b; }
+.rig .mod.open span { color: var(--cy); }
+.rig .board { top: 138px; left: 129px; width: 284px; height: 219px; padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; border: 2px solid #3d484f; border-radius: 10px; background: #070b0d; }
+.rig .tile { border: 1px solid #1c252a; border-radius: 6px; background: #0a1013; display: grid; place-items: center; }
+.rig .tile.core { border-color: #2a6e66; background: #0d2a2a; box-shadow: inset 0 0 12px rgba(95,217,222,.25); }
+.rig .tile.core svg { width: 80%; height: 70%; }
+.rig .tile.core.hot { animation: rgPulse 1.1s ease-in-out infinite; }
+.rig .tile.add { border: 1.5px dashed #46535b; color: #7f8b90; font-size: 22px; font-weight: 300; }
+.rig .bus { top: 366px; left: 110px; width: 321px; height: 27px; border: 1.5px solid #3a444b; border-radius: 8px; background: repeating-linear-gradient(90deg, #11181c 0 9px, #080c0e 9px 11px); }
+.rig .flow { top: 395px; left: 269px; width: 2px; height: 150px; background: repeating-linear-gradient(180deg, var(--bl) 0 8px, transparent 8px 14px); opacity: .35; }
+.rig.run .flow { opacity: 1; animation: rgFlow .6s linear infinite; }
+.rig .funnel { top: 420px; left: 213px; width: 112px; height: 105px; border: 1.5px dashed #46535b; border-radius: 6px 6px 44px 44px; background: rgba(8,12,15,.7); }
+.rig .up-l { top: 468px; left: 332px; font-size: 12px; letter-spacing: 2px; color: var(--dim); line-height: 1.5; } .rig .up-l span { display: block; font-size: 13px; color: #aab5ba; letter-spacing: 0; }
+.rig .users { top: 545px; left: 106px; width: 327px; height: 27px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border: 2px solid var(--bl); border-radius: 8px; background: #08111f; }
+.rig .users strong { font-size: 13px; letter-spacing: 3px; color: #7fa8ff; }
+.rig .users output { font-size: 24px; font-weight: 700; color: #7fa8ff; font-variant-numeric: tabular-nums; } .rig .users small { font-size: 11px; color: #7f8b90; margin-left: 4px; letter-spacing: 1px; }
+.rig .users .dev { display: flex; gap: 8px; color: #7fa8ff; }
+
+.rig .job { top: 577px; left: 0; width: 540px; height: 64px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #070a0c; }
+.rig .job .t { position: absolute; top: 8px; left: 16px; font-size: 15px; letter-spacing: 3px; color: var(--cy); } .rig .job .t b { color: var(--ink); font-weight: 700; }
+.rig .job .r { position: absolute; top: 8px; right: 16px; font-size: 15px; color: var(--gn); font-variant-numeric: tabular-nums; } .rig .job .r small { font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+.rig .sq { position: absolute; left: 16px; top: 30px; width: 508px; display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px 4px; }
+.rig .sq i { height: 11px; border: 1.5px solid #3a444b; border-radius: 3px; } .rig .sq i.on { background: var(--gn); border-color: var(--gn); } .rig .sq i.cur { border-color: var(--gn); }
+.rig .tip { top: 646px; left: 16px; width: 508px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-family: var(--aw-font), system-ui, sans-serif; }
+.rig .tip .on { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 6px; border-radius: 4px; background: var(--gn); color: #04170d; font: 700 12px/1.4 ui-monospace, monospace; } .rig .tip .on i { width: 16px; height: 12px; border-radius: 2px; background: #0c2a1b; }
+.rig .tip .nw { padding: 2px 8px; border-radius: 3px; background: #1d6e7e; color: #bff3ff; font: 700 11px/1.5 ui-monospace, monospace; letter-spacing: 1px; }
+.rig .tip .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--dim); }
+.rig .tabs { top: 678px; left: 16px; width: 508px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rig .tabs button { height: 58px; border-radius: 6px; background: #12181c; color: #aab5ba; font-size: 18px; letter-spacing: 3px; box-shadow: 0 3px 0 #05080a; }
+.rig .tabs button[aria-selected="true"] { background: #63dbe0; color: #031719; font-weight: 700; box-shadow: 0 3px 0 #2d8a8e; }
+.rig .cards { top: 752px; left: 16px; width: 508px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rig .cd { position: relative; height: 132px; padding: 8px 10px 0; border: 1.5px solid #30393f; border-radius: 8px; background: #0d1215; display: flex; flex-direction: column; }
+.rig .cd.lk { border-style: dashed; }
+.rig .cd h4 { margin: 0; font-size: 16px; letter-spacing: 2px; font-weight: 700; } .rig .cd h4 svg { vertical-align: -2px; margin-right: 4px; }
+.rig .cd .sub { margin-top: 2px; font-size: 11px; letter-spacing: 2px; color: var(--dim); }
+.rig .cd .big { margin: 2px 0 0; font-size: 20px; font-weight: 700; color: var(--cy); } .rig .cd .big small { font-size: 12px; font-weight: 500; color: var(--dim); margin-left: 4px; }
+.rig .cd p { margin: 2px 0 0; font: 400 13px/1.2 var(--aw-font), system-ui, sans-serif; color: #c4cdd1; }
+.rig .cd .buy { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 30px; border-radius: 6px; background: #1a2228; color: #cdd6da; font-size: 19px; font-weight: 700; letter-spacing: 1px; box-shadow: inset 0 0 0 1px #2b353b; }
+.rig .cd .buy:disabled { cursor: not-allowed; color: #6f7b80; } .rig .cd .buy.ok { background: #14464b; color: #bff3ff; box-shadow: inset 0 0 0 1px #2f8a90; }
+.rig .cd .buy small { font-size: 12px; letter-spacing: 2px; font-weight: 500; margin-right: 6px; }
+.rig .cd .nw2 { position: absolute; top: -12px; left: 6px; padding: 2px 9px; border-radius: 3px; background: #e5334b; color: #fff; font: 700 11px/1.5 ui-monospace, monospace; letter-spacing: 1px; }
+.rig .nav { top: 898px; left: 0; width: 540px; height: 62px; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: #06090b; }
+.rig .nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5c676c; font-size: 11px; letter-spacing: 3px; }
+.rig .nav button.on { background: #63dbe0; color: #031719; border-radius: 12px; margin: -10px 14px 2px; font-weight: 700; box-shadow: 0 3px 0 #2d8a8e; }
+.rig .nav .lk { position: absolute; top: 6px; right: 20px; }
+.rig .toast { top: 400px; left: 120px; width: 300px; padding: 10px 14px; border: 1px solid #2f8a90; border-radius: 8px; background: #07181b; color: #bff3ff; text-align: center; font: 500 14px/1.3 var(--aw-font), system-ui, sans-serif; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 3; }
+.rig .toast.show { opacity: 1; transform: none; }
+@keyframes rgPulse { 50% { box-shadow: inset 0 0 18px rgba(95,217,222,.55), 0 0 10px rgba(95,217,222,.35); } }
+@keyframes rgFlow { to { background-position: 0 14px; } }
+@keyframes rgBump { 40% { transform: scale(1.12); } }
+.rig .bump { animation: rgBump .25s; }
+@media (prefers-reduced-motion: reduce) { .rig .tile.core.hot, .rig.run .flow { animation: none; } }
+
+.rg-side { display: flex; flex-direction: column; gap: 16px; }
+.rg-side h2 { margin: 0 0 8px; }
+.rg-side p { margin: 0; font: 400 14px/1.55 var(--aw-font); opacity: .85; }
+.rg-solo { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.rig.solo::before { display: none; }
+.rg-solo .rig-card { position: relative; width: 100%; background: #05080a; border-radius: 12px; padding: 18px 8px 8px; }
+.rg-solo .rig-card .cards { position: static; display: block; width: auto; } .rg-solo .rig-card .cd { height: 132px; }
+.rg-solo small.cap { display: block; margin-top: 6px; font: 400 12px/1.4 var(--aw-font); opacity: .7; }
+.rg-code { display: flex; flex-direction: column; gap: 8px; }
+.rg-code summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font: 500 14px/1 var(--aw-font); }
+.rg-code pre { margin: 0; max-height: 300px; overflow: auto; padding: 12px; border-radius: 10px; background: rgba(127,127,127,.12); font: 12px/1.5 ui-monospace, Menlo, monospace; }
+.rg-code .cp { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--aw-line, #ddd); background: transparent; color: inherit; font: 500 13px/1 var(--aw-font); cursor: pointer; }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=d31c697dca"></script>
+<div class="rg-page">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">2 kiểu</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(40px,7vw,96px)">Màn Rig game idle</h1>
+    <p class="aw-lead">Màn chính của một game idle trên điện thoại: bo mạch lưới 4×4 nhận core, các mô-đun khoá nét đứt, thanh Billing nối ví và thanh Users đẩy request lên. Dải 48 ô cho thấy tiến độ job, ba tab và thẻ nâng cấp ở dưới.</p>
+    <p class="aw-lead" style="font-size:14px">Dựng lại từ khung hình của <a href="https://www.facebook.com/share/r/1JB9KiUynT/?mibextid=wwXIfr" target="_blank" rel="noopener">một reel Facebook của trang MMB Games</a>, owner gửi ở phòng Hang uiux-giatbh (m1a22ae1323c2865). Chỉ có một khung hình (video không tải được), nên các màn Thermal, Ingress và công thức tính là tự đặt. Icon tự vẽ.</p>
+  </div>
+
+  <div class="rg-wrap">
+    <section aria-label="Màn Rig đang chạy">
+      <div class="rg-bar">
+        <button type="button" id="rg-play" aria-pressed="false">Play</button>
+        <button type="button" id="rg-cash">+ $10</button>
+        <button type="button" id="rg-reset">Reset</button>
+        <span class="rg-stat" id="rg-stat" aria-live="polite"></span>
+      </div>
+      <div class="rg-fit" id="rg-fit" style="margin-top:12px"><div class="rg-scale" id="rg-scale"><div class="rig" id="rig"></div></div></div>
+    </section>
+    <aside class="rg-side">
+      <div><h2 class="aw-h2">Cách chơi trong bản dựng</h2>
+        <p>Bấm Play: request đổ vào theo REQ/S, mỗi request đổi ra tiền theo Billing. Mua core để thêm ô sáng và tăng REQ/S, mở khoá Clock để chạy nhanh hơn, mua Cluster để nhân đôi tốc độ. Đủ 750 request thì job xong, thưởng tiền, sang job kế (tối đa 5).</p></div>
+      <div><h2 class="aw-h2">Số tự đặt</h2>
+        <p>Khung hình chỉ cho thấy giá: core $5.00, Clock $25, Cluster $1.00K, Cooling $120, Power $300, Uplink $700, Memory $1.00K. Mỗi lần mua core giá nhân 1,8. Một request trả Billing ÷ 100 ($0.02). Job n cần 750 × n request.</p></div>
+      <details class="rg-code"><summary>Chép phần tính tiền</summary>
+<pre id="rg-snip">const BILL = 2.00;               // $ / token
+const REQ_TOK = 100;             // request mỗi token
+const rps = cores * 0.8 * (clock ? 1.25 : 1) * cluster;
+income_per_min = rps * 60 * BILL / REQ_TOK;
+core_cost(n) = 5 * 1.8 ** (n - 1);</pre>
+        <button class="cp" type="button" id="rg-copy">Copy</button></details>
+    </aside>
+  </div>
+
+  <section>
+    <h2 class="aw-h2" style="margin:0 0 12px">Từng thẻ</h2>
+    <div class="rg-solo" id="rg-solo"></div>
+  </section>
+  <p class="rg-note aw-lead" style="font-size:14px">Dùng khi: màn chính của game idle/tycoon cần một «nhà máy» nhìn được. Mọi thứ nâng cấp nằm trong 3 thẻ ở đáy, thứ khoá hiện nét đứt kèm giá; thanh Billing → ví và dải ô tiến độ là hai chỗ người chơi liếc để thấy tiền đang vào.</p>
+</div>
+</main>
+<script>
+// Biến thể của sổ patterns.json.
+const VARIANTS = [
+  { id: 'rig', vi: 'Màn Rig chạy thật' },
+  { id: 'cards', vi: 'Thẻ nâng cấp' },
+];
+const $ = (id) => document.getElementById(id);
+const money = (v) => v >= 1000 ? '$' + (v / 1000).toFixed(2) + 'K' : '$' + v.toFixed(2);
+const ico = {
+  core: '<svg viewBox="0 0 40 28" fill="none" stroke="#5fd9de" stroke-width="1.6"><rect x="2" y="2" width="36" height="24" rx="3"/><path d="M8 9h24M8 14h24M8 19h14"/></svg>',
+  cash: '<svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="#052414" stroke-width="1.8"><rect x="1" y="1" width="18" height="12" rx="2"/><circle cx="10" cy="7" r="2.4"/></svg>',
+  chip: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><rect x="10" y="10" width="4" height="4"/></svg>',
+  shop: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1.4 11H6.4zM9 8a3 3 0 0 1 6 0"/></svg>',
+  jobs: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m9 12 2 2 4-4"/></svg>',
+  lab: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>',
+  cards: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="4" width="12" height="15" rx="2"/><path d="M4 8v12h12"/></svg>',
+  lock: '<svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><path d="M2 5V3.5a3 3 0 0 1 6 0V5h1v6H1V5zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0z"/></svg>',
+  dev: '<svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="12" height="20" rx="2"/></svg>',
+  lap: '<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="18" height="12" rx="1.5"/><path d="M1 17h24"/></svg>',
+};
+const START = { cash: 4, cores: 1, clock: false, cluster: 1, cooling: false, power: false, uplink: false, memory: false, job: 1, reqs: 0, run: false };
+let S = { ...START }, tab = 'compute';
+const coreCost = () => 5 * Math.pow(1.8, S.cores - 1);
+const clusterCost = () => 1000 * Math.pow(3, S.cluster - 1);
+const rps = () => S.run ? S.cores * 0.8 * (S.clock ? 1.25 : 1) * S.cluster * (S.uplink ? 1.5 : 1) : 0;
+const target = () => 750 * S.job;
+const perMin = () => rps() * 60 * 2 / 100;
+
+// Một thẻ nâng cấp: dùng cho thẻ trong màn và phần «Từng thẻ».
+function card(c) {
+  const lk = c.locked ? ' lk' : '';
+  const body = c.locked
+    ? `<h4>${ico.lock.replace('width="10"', 'width="12"')} ${c.name}</h4><p>${c.text}</p>`
+    : `<h4>${c.plus ? '+ ' : ''}${c.name}</h4><div class="sub">${c.sub}</div><div class="big">${c.big}</div><p>${c.text}</p>`;
+  const cost = c.max ? 'MAX' : money(c.cost);
+  return `<div class="cd${lk}" data-card="${c.k}">${c.isNew ? '<span class="nw2">NEW</span>' : ''}${body}<button class="buy${c.cost <= S.cash && !c.max ? ' ok' : ''}" data-buy="${c.k}" ${c.max || c.cost > S.cash ? 'disabled' : ''}>${c.locked ? '<small>UNLOCK</small>' : ''}${cost}</button></div>`;
+}
+function cardsFor(t) {
+  if (t === 'thermal') return [
+    { k: 'cooling', name: 'COOLING', locked: !S.cooling, sub: 'ACTIVE', big: '−30%', text: S.cooling ? 'Quạt chạy êm.' : 'Giữ lõi mát khi thêm core.', cost: 120, max: S.cooling },
+    { k: 'power', name: 'POWER', locked: !S.power, sub: 'ACTIVE', big: '+1', text: S.power ? 'Đủ điện cho cluster.' : 'Thêm điện cho cluster.', cost: 300, max: S.power },
+    { k: 'memory', name: 'MEMORY', locked: !S.memory, sub: 'ACTIVE', big: '×2', text: S.memory ? 'Bộ đệm đầy đủ.' : 'Chứa nhiều request chờ hơn.', cost: 1000, max: S.memory },
+  ];
+  if (t === 'ingress') return [
+    { k: 'uplink', name: 'UPLINK', locked: !S.uplink, sub: 'ACTIVE', big: '+50%', text: S.uplink ? 'Đường lên rộng hơn.' : 'Mở đường lên rộng hơn.', cost: 700, max: S.uplink },
+    { k: 'users', name: 'USERS', locked: true, sub: '', big: '', text: 'Đạt job 3 để mở.', cost: 2500, max: true },
+    { k: 'ads', name: 'ADS', locked: true, sub: '', big: '', text: 'Đạt job 5 để mở.', cost: 9000, max: true },
+  ];
+  return [
+    { k: 'core', name: 'CORES', sub: 'LV ' + S.cores, big: `${S.cores}<small>→</small>${S.cores + 1}`, text: 'cores, more heat', cost: coreCost(), max: S.cores >= 16, isNew: S.cores === 1 },
+    { k: 'clock', name: 'CLOCK', locked: !S.clock, sub: 'ACTIVE', big: '+25%', text: S.clock ? 'Core chạy nhanh hơn.' : 'Faster cores. They run hotter.', cost: 25, max: S.clock },
+    { k: 'cluster', name: 'CLUSTER', plus: true, sub: `OWNED ${S.cluster}/4`, big: `${S.cluster}<small>→</small>${S.cluster + 1}`, text: 'core clusters', cost: clusterCost(), max: S.cluster >= 4 },
+  ];
+}
+const SLOTS = [12, 13, 14, 15, 8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3]; // thứ tự lấp: dưới trái → lên
+
+const sqHtml = () => { const f = Math.floor(S.reqs / target() * 48); return [...Array(48)].map((_, i) => `<i class="${i < f ? 'on' : i === f ? 'cur' : ''}"></i>`).join(''); };
+// Chỉ cập nhật số đang đổi, để nút không bị dựng lại giữa lúc bấm.
+function upd() {
+  $('rg-inc').textContent = money(perMin()); $('rg-cashv').textContent = money(S.cash); $('rg-rps').textContent = rps().toFixed(1);
+  $('rg-reqs').textContent = Math.floor(S.reqs); $('rg-sq').innerHTML = sqHtml();
+  $('rig').querySelectorAll('[data-buy]').forEach((b) => { const c = cardsFor(tab).find((x) => x.k === b.dataset.buy); if (!c) return; const ok = !c.max && c.cost <= S.cash; b.disabled = !ok; b.classList.toggle('ok', ok); });
+  $('rg-stat').textContent = `${S.cores} core · ${rps().toFixed(1)} req/s · ${money(perMin())}/phút`;
+}
+function paint() {
+  const cs = S.cores, sq = sqHtml();
+  const tiles = [...Array(16)].map((_, i) => { const o = SLOTS.indexOf(i); return o < cs ? `<div class="tile core${S.run ? ' hot' : ''}">${ico.core}</div>` : o === cs ? '<div class="tile add">+</div>' : '<div class="tile"></div>'; }).join('');
+  const mod = (cls, st, name, price, k, open) => `<div class="mod${open ? ' open' : ''}" style="${st}"><b>${open ? '' : ico.lock + ' '}${name}</b>${open ? '' : `<span>${price}</span>`}</div>`;
+  const run = S.run && true;
+  $('rig').className = 'rig' + (run ? ' run' : '');
+  $('rig').innerHTML = `
+    <div class="a hd"><b>CHIP-01</b><small>INCOME /MIN</small><output id="rg-inc">${money(perMin())}</output></div>
+    <div class="a cash"><i>${ico.cash}</i><output id="rg-cashv">${money(S.cash)}</output></div>
+    <div class="a stem"></div>
+    <div class="a bill"><span>BILLING</span><b>$2.00 <small>/TOK</small></b></div><div class="a belt"></div>
+    <div class="a cores-n"><b>${cs}</b> CORES</div>
+    ${mod('', 'left:6px;top:135px;width:97px;height:97px', 'CLOCK', '$25', 'clock', S.clock)}
+    ${mod('', 'left:6px;top:237px;width:97px;height:125px', 'MEMORY', '$1.00K', 'memory', S.memory)}
+    ${mod('', 'left:6px;top:367px;width:97px;height:208px', 'POWER', '$300', 'power', S.power)}
+    ${mod('', 'left:438px;top:135px;width:97px;height:225px', 'COOLING', '$120', 'cooling', S.cooling)}
+    <div class="mod" style="left:438px;top:367px;width:97px;height:158px;border-style:solid;border-color:#1f272c"></div>
+    <div class="a board">${tiles}</div>
+    <div class="a bus"></div><div class="a flow"></div><div class="a funnel"></div>
+    <div class="a up-l"><span>${S.uplink ? '' : ico.lock + ' '}UPLINK</span><span>${S.uplink ? 'OPEN' : '$700'}</span></div>
+    <div class="a users"><strong>USERS</strong><span class="dev">${ico.dev}${ico.lap}${ico.dev}</span><span><output id="rg-rps">${rps().toFixed(1)}</output><small>REQ/S</small></span></div>
+    <div class="a job"><span class="t">JOB <b>${S.job} / 5</b> · PIXELPAL</span><span class="r"><span id="rg-reqs">${Math.floor(S.reqs)}</span> / ${target()} <small>REQ</small></span><div class="sq" id="rg-sq">${sq}</div></div>
+    <div class="a tip"><span class="on"><i></i>${run ? 'ONLINE' : 'PAUSED'}</span><span class="dot"></span><span class="nw">NEW</span><span>${S.cores === 1 ? 'Cores turn requests into cash.' : run ? 'Requests turn into cash.' : 'Press Play to start.'}</span></div>
+    <div class="a tabs" role="tablist" aria-label="Nhóm nâng cấp">${['compute', 'thermal', 'ingress'].map((t) => `<button role="tab" data-tab="${t}" aria-selected="${t === tab}">${t.toUpperCase()}</button>`).join('')}</div>
+    <div class="a cards">${cardsFor(tab).map(card).join('')}</div>
+    <div class="a nav">${[['shop', 'SHOP'], ['jobs', 'JOBS'], ['chip', 'RIG'], ['lab', 'LAB'], ['cards', 'CARDS']].map(([i, n]) => `<button class="${n === 'RIG' ? 'on' : ''}" data-nav="${n}" aria-label="${n}">${ico[i]}${n}${n === 'RIG' ? '' : `<span class="lk">${ico.lock}</span>`}</button>`).join('')}</div>
+    <div class="a toast" id="rg-toast" role="status"></div>`;
+  $('rg-stat').textContent = `${S.cores} core · ${rps().toFixed(1)} req/s · ${money(perMin())}/phút`;
+}
+let toastT;
+function toast(msg) { const t = $('rg-toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1400); }
+function buy(k) {
+  const c = cardsFor(tab).find((x) => x.k === k); if (!c || c.max || c.cost > S.cash) return toast('Chưa đủ tiền');
+  S.cash -= c.cost;
+  if (k === 'core') S.cores++; else if (k === 'cluster') S.cluster++; else S[k] = true;
+  paint();
+  const el = $('rig').querySelector(`[data-card="${k}"]`); if (el) el.classList.add('bump');
+}
+$('rig').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-buy]'), t = e.target.closest('[data-tab]'), n = e.target.closest('[data-nav]'), a = e.target.closest('.tile.add');
+  if (b) buy(b.dataset.buy); else if (t) { tab = t.dataset.tab; paint(); } else if (a) { buy('core'); } else if (n && n.dataset.nav !== 'RIG') toast(n.dataset.nav + ' đang khoá');
+});
+// Vòng tính: mỗi 100 ms cộng request, đổi ra tiền.
+let last = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now;
+  if (!S.run) return;
+  const r = rps() * dt; S.reqs += r; S.cash += r * 2 / 100;
+  if (S.reqs >= target()) { S.cash += 5 * S.job; if (S.job < 5) { S.job++; S.reqs = 0; paint(); toast('Job xong, +' + money(5 * (S.job - 1))); return; } else S.reqs = target() - 1; }
+  upd();
+}, 250);
+function setPlay(v) { S.run = v; $('rg-play').textContent = v ? 'Pause' : 'Play'; $('rg-play').setAttribute('aria-pressed', v); paint(); }
+$('rg-play').addEventListener('click', () => setPlay(!S.run));
+$('rg-cash').addEventListener('click', () => { S.cash += 10; paint(); });
+$('rg-reset').addEventListener('click', () => { S = { ...START }; tab = 'compute'; setPlay(false); });
+$('rg-copy').addEventListener('click', () => { try { navigator.clipboard.writeText($('rg-snip').textContent); $('rg-copy').textContent = 'Đã chép'; setTimeout(() => $('rg-copy').textContent = 'Copy', 1200); } catch (e) {} });
+
+// Khung 540 × 960 co theo chiều rộng chỗ chứa.
+const fit = $('rg-fit'), scale = $('rg-scale');
+new ResizeObserver(() => { const k = Math.min(1, fit.clientWidth / 540); scale.style.transform = `scale(${k})`; fit.style.height = 960 * k + 'px'; }).observe(fit);
+
+// Từng thẻ: 3 thẻ khoá / mở / đủ tiền, cùng markup với thẻ trong màn.
+function solo() {
+  const keep = S; S = { ...START, cash: 30 };
+  const rows = [
+    ['Có thể mua', card({ k: 'core', name: 'CORES', sub: 'LV 1', big: '1<small>→</small>2', text: 'cores, more heat', cost: 5, isNew: true })],
+    ['Đang khoá', card({ k: 'clock', name: 'CLOCK', locked: true, text: 'Faster cores. They run hotter.', cost: 25 })],
+    ['Chưa đủ tiền', card({ k: 'cluster', name: 'CLUSTER', plus: true, sub: 'OWNED 1/4', big: '1<small>→</small>2', text: 'core clusters', cost: 1000 })],
+  ];
+  S = keep;
+  $('rg-solo').innerHTML = rows.map(([cap, h]) => `<div><div class="rig-card"><div class="rig solo" style="width:auto;height:auto;background:none;overflow:visible"><div class="cards">${h}</div></div></div><small class="cap">${cap}</small></div>`).join('');
+}
+paint(); solo();
+</script>
+<script src="/search.js?v=d31c697dca" defer></script><script src="/stats.js?v=d31c697dca" defer></script>
+</body>
+</html>
