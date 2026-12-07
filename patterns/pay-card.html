@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thanh toán thẻ — uiux-asset</title>
+<meta name="description" content="Dựng lại từ reel «Payment, but make it satisfying» (Code & Chill): ô nhập thẻ tín dụng có thẻ xanh phản chiếu trực tiếp, nghiêng theo con trỏ, lật mặt sau khi vào ô CVC, rồi luồng thanh toán duyệt / từ chối có viền sáng. HTML, CSS, JS thuần, không gửi dữ liệu đi đâu.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=956765dae1">
+<style>
+.pc-page { width: 100%; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.pc-page a { color: inherit; }
+/* Sân khấu tối riêng (không theo theme site); bên trong là màn thanh toán sáng. */
+.pc-frame { background: #070a14; border-radius: 22px; border: 1px solid #1b2236; padding: 36px 28px 28px; color: #e8ecf6; font: 400 14px/1.4 var(--aw-font, system-ui, sans-serif); }
+.pc-cap { text-align: center; margin: 22px 0 12px; font-size: 16px; color: #c9d0e4; }
+.pc-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pc-chips button { font: inherit; font-size: 14px; color: #c9d0e4; background: #0f1426; border: 1px solid #263050; border-radius: 99px; padding: 9px 16px; cursor: pointer; transition: border-color .2s, background .2s; }
+.pc-chips button:hover { border-color: #4f7dee; background: #131a33; }
+.pc-chips button:focus-visible { outline: 2px solid #6d95ff; outline-offset: 2px; }
+.pc-foot { margin: 16px auto 0; max-width: 640px; text-align: center; font-size: 12.5px; color: #7d86a3; }
+
+/* màn thanh toán */
+.pc { --ink: #141a2b; --ink2: #5c647a; --ink3: #8a92a6; --line: #dfe4ee; --blue: #2f5fe0; --blue2: #1d3fb0; --ok: #1fb573; --bad: #e5484d;
+  position: relative; max-width: 1000px; margin: 0 auto; background: #fff; color: var(--ink); border-radius: 28px; overflow: hidden; font: 500 14px/1.4 var(--aw-font, system-ui, sans-serif); }
+.pc *, .pc *::before, .pc *::after { box-sizing: border-box; }
+.pc button, .pc input { font: inherit; color: inherit; }
+.pc svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 18px 24px 0; border-bottom: 1px solid var(--line); }
+.pc-brand { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; font-weight: 700; letter-spacing: .08em; }
+.pc-brand i { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(145deg, #4a7bff, #1d3fb0); display: grid; place-items: center; box-shadow: 0 6px 14px rgba(47,95,224,.35); }
+.pc-brand i svg { stroke: #fff; width: 18px; height: 18px; }
+.pc-brand span { font-weight: 400; color: var(--ink3); margin-left: -4px; }
+.pc-steps { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--ink2); }
+.pc-steps li { display: flex; align-items: center; gap: 8px; padding-bottom: 16px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.pc-steps li + li::before { content: ""; width: 18px; height: 2px; background: var(--blue); border-radius: 2px; margin-right: 4px; }
+.pc-steps b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; font-size: 11px; }
+.pc-steps b svg { width: 12px; height: 12px; stroke-width: 2.6; }
+.pc-steps .cur { color: var(--ink); font-weight: 700; border-bottom-color: var(--blue); }
+.pc-steps .cur b { background: var(--blue); }
+
+.pc-body { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); min-height: 640px; }
+.pc-left { background: linear-gradient(160deg, #e9eef8, #cdd9ee); padding: 56px 32px 32px; display: flex; flex-direction: column; gap: 24px; align-items: center; }
+.pc-right { padding: 30px 32px 24px; display: flex; flex-direction: column; gap: 16px; }
+
+/* thẻ */
+.pc-slot { width: 100%; max-width: 400px; perspective: 1100px; }
+.pc-card { position: relative; width: 100%; aspect-ratio: 1.586; container-type: inline-size; will-change: transform; }
+.pc-glow { position: absolute; inset: 0; border-radius: 6cqw; opacity: 0; transition: opacity .4s, box-shadow .4s; pointer-events: none; }
+[data-state="busy"] .pc-glow { opacity: 1; box-shadow: 0 0 26px 4px #4f7dee, 0 0 62px 18px rgba(79,125,238,.7); }
+[data-state="ok"] .pc-glow { opacity: 1; box-shadow: 0 0 26px 4px #1fb573, 0 0 62px 18px rgba(31,181,115,.7); }
+[data-state="err"] .pc-glow { opacity: 1; box-shadow: 0 0 26px 4px #e5484d, 0 0 62px 18px rgba(229,72,77,.65); }
+.pc-tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.pc-tilt.is-live { transition: transform .12s linear; }
+.pc-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,1.2,.4,1); }
+.pc-card.is-flip .pc-inner { transform: rotateY(180deg); }
+.pc-face { position: absolute; inset: 0; border-radius: 6cqw; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 18px 36px -12px rgba(29,63,176,.45), 0 2px 0 rgba(255,255,255,.7) inset, 0 0 0 1px rgba(255,255,255,.5) inset; }
+.pc-front { background: linear-gradient(120deg, #f6f9ff 0%, #e2ecff 32%, #8fb0ff 68%, #4a73e8 100%); }
+.pc-front::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(118deg, transparent 0 9px, rgba(255,255,255,.34) 9px 10px); -webkit-mask-image: linear-gradient(90deg, transparent 25%, #000 85%); mask-image: linear-gradient(90deg, transparent 25%, #000 85%); }
+.pc-back { transform: rotateY(180deg); background: linear-gradient(135deg, #f4f7ff 0%, #e8efff 40%, #cfe9ff 60%, #d9d4ff 100%); }
+.pc-sheen { position: absolute; inset: 0; background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255,255,255,.55), transparent 48%); pointer-events: none; mix-blend-mode: soft-light; }
+.pc-chip { position: absolute; left: 6.5cqw; top: 9cqw; width: 12cqw; height: 9cqw; border-radius: 1.6cqw; background: linear-gradient(145deg, #f1f1f4, #b9bcc6); box-shadow: 0 0 0 .3cqw rgba(0,0,0,.12) inset; }
+.pc-chip::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 33%, rgba(0,0,0,.18) 33% 34%, transparent 34% 66%, rgba(0,0,0,.18) 66% 67%, transparent 67%), linear-gradient(0deg, transparent 33%, rgba(0,0,0,.18) 33% 34%, transparent 34% 66%, rgba(0,0,0,.18) 66% 67%, transparent 67%); border-radius: inherit; }
+.pc-nfc { position: absolute; left: 21.5cqw; top: 10.6cqw; width: 4.6cqw; height: 6cqw; color: #7d8aa8; }
+.pc-nfc svg { width: 100%; height: 100%; stroke-width: 2; }
+.pc-mark { position: absolute; right: 6.5cqw; top: 8cqw; text-align: right; color: #2a52c7; font-weight: 800; font-size: 4.4cqw; letter-spacing: .2em; line-height: 1; }
+.pc-mark small { display: block; margin-top: 1.2cqw; font-size: 2.1cqw; letter-spacing: .24em; font-weight: 700; opacity: .7; }
+.pc-pan { position: absolute; left: 6.5cqw; right: 6.5cqw; top: 40%; display: flex; gap: 3.6cqw; font: 600 6.1cqw/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #2d3558; text-shadow: 0 1px 0 rgba(255,255,255,.95); letter-spacing: .02em; }
+.pc-pan span { display: inline-block; white-space: pre; }
+.pc-pan .pop { animation: pc-pop .35s cubic-bezier(.3,1.6,.5,1); }
+.pc-pan .dot { color: rgba(45,53,88,.38); }
+.pc-meta { position: absolute; left: 6.5cqw; bottom: 7cqw; display: flex; gap: 6cqw; font: 600 3.7cqw/1 ui-monospace, Menlo, monospace; color: #2d3558; text-shadow: 0 1px 0 rgba(255,255,255,.95); }
+.pc-meta small { display: block; margin-bottom: 1.4cqw; font: 600 2cqw/1 ui-monospace, Menlo, monospace; letter-spacing: .16em; color: rgba(45,53,88,.55); text-shadow: none; }
+.pc-meta i { font-style: normal; display: block; max-width: 38cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-visa { position: absolute; right: 6.5cqw; bottom: 6.4cqw; font: italic 800 5.6cqw/1 var(--aw-font, system-ui), sans-serif; color: #2d3558; letter-spacing: -.02em; }
+.pc-stripe { position: absolute; left: 0; right: 0; top: 13%; height: 17%; background: #0c0d12; }
+.pc-sign { position: absolute; left: 6%; right: 6%; top: 42%; height: 17%; display: flex; border-radius: .8cqw; overflow: hidden; background: repeating-linear-gradient(135deg, #fff 0 .9cqw, #cdd6ec .9cqw 1.4cqw); }
+.pc-sign i { margin-left: auto; width: 24%; background: #fff; display: grid; place-items: center; font: 700 4.6cqw/1 ui-monospace, Menlo, monospace; font-style: normal; color: #1d2438; letter-spacing: .12em; }
+.pc-fine { position: absolute; left: 6%; right: 6%; top: 66%; margin: 0; font-size: 2cqw; line-height: 1.5; color: rgba(45,53,88,.45); }
+.pc-back .pc-visa { bottom: 5cqw; }
+
+/* tóm tắt đơn */
+.pc-order { width: 100%; max-width: 400px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); border-radius: 16px; padding: 16px 18px; box-shadow: 0 6px 18px -8px rgba(29,63,176,.25); }
+.pc-order h3 { margin: 0 0 10px; font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .14em; color: var(--ink3); text-transform: uppercase; }
+.pc-order p { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.pc-order p small { display: block; color: var(--ink3); font-size: 12px; font-weight: 400; }
+.pc-order .inc { color: var(--ok); font-weight: 600; }
+.pc-order .tot { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); align-items: baseline; color: var(--ink2); }
+.pc-order .tot b { font-size: 22px; color: var(--ink); }
+.pc-order .tot b small { display: inline; font-size: 13px; color: var(--ink2); font-weight: 500; }
+
+/* form */
+.pc-right h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+.pc-right > p { margin: -10px 0 0; color: var(--ink2); font-weight: 400; }
+.pc-f { display: block; }
+.pc-fl { display: block; margin-bottom: 8px; font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .14em; color: var(--ink2); text-transform: uppercase; }
+.pc-fl em { font: 400 12px/1 var(--aw-font, system-ui); letter-spacing: 0; text-transform: none; color: var(--ink3); font-style: normal; }
+.pc-in { display: flex; align-items: center; gap: 11px; height: 54px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink2); transition: border-color .2s, box-shadow .2s; }
+.pc-in:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(47,95,224,.15); color: var(--blue); }
+.pc-in input { flex: 1; min-width: 0; width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; font-weight: 500; color: var(--ink); height: 100%; }
+.pc-in input::placeholder { color: #b6bdcc; font-weight: 400; }
+.pc-in b { font: italic 800 15px/1 var(--aw-font, system-ui); letter-spacing: -.02em; color: var(--ink); opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
+.pc-in b.on { opacity: 1; transform: none; }
+.pc-fe { display: block; height: 0; overflow: hidden; margin: 0; font-size: 12px; color: var(--bad); font-weight: 500; transition: height .2s, margin .2s; }
+.pc-f.bad .pc-in { border-color: var(--bad); box-shadow: 0 0 0 4px rgba(229,72,77,.12); }
+.pc-f.bad .pc-fe { height: 16px; margin-top: 6px; }
+.pc-two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+.pc-save { display: flex; gap: 12px; align-items: center; padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: #f8f9fc; cursor: pointer; }
+.pc-save input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pc-save i { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #b6bdcc; background: #fff; display: grid; place-items: center; flex: none; transition: background .2s, border-color .2s; }
+.pc-save i svg { width: 13px; height: 13px; stroke: #fff; stroke-width: 3; opacity: 0; }
+.pc-save input:checked + i { background: var(--blue); border-color: var(--blue); }
+.pc-save input:checked + i svg { opacity: 1; }
+.pc-save input:focus-visible + i { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pc-save span b { display: block; font-weight: 600; }
+.pc-save span small { color: var(--ink3); font-weight: 400; font-size: 12.5px; }
+.pc-pay { display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border: 0; border-radius: 14px; cursor: pointer; background: linear-gradient(180deg, #3c6cf0, #1d3fb0); color: #fff; font-size: 16.5px; font-weight: 700; box-shadow: 0 12px 24px -10px rgba(29,63,176,.7); transition: transform .15s, filter .2s; }
+.pc-pay:hover { filter: brightness(1.08); }
+.pc-pay:active { transform: scale(.985); }
+.pc-pay:focus-visible { outline: 3px solid rgba(47,95,224,.4); outline-offset: 3px; }
+.pc-pay svg { stroke: #fff; width: 17px; height: 17px; }
+.pc-trust { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: 12.5px; color: var(--ink2); }
+.pc-trust span { display: inline-flex; align-items: center; gap: 6px; }
+.pc-trust svg { width: 14px; height: 14px; color: var(--ok); }
+.pc-trust small { flex-basis: 100%; color: var(--ink3); font-weight: 400; font-size: 12.5px; }
+
+/* trạng thái duyệt / từ chối */
+.pc-status { display: none; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.pc-status h3 { margin: 6px 0 0; font-size: 19px; }
+.pc-status p { margin: 0; color: var(--ink2); font-weight: 400; }
+.pc-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #c3d0f5; }
+.pc-ico svg { display: none; width: 18px; height: 18px; stroke-width: 2.4; }
+[data-state="busy"] .pc-ico { border-color: rgba(47,95,224,.25); border-top-color: var(--blue); animation: pc-spin .8s linear infinite; }
+[data-state="ok"] .pc-ico { border-color: var(--ok); color: var(--ok); }
+[data-state="ok"] .pc-ico .i-ok, [data-state="err"] .pc-ico .i-bad { display: block; }
+[data-state="err"] .pc-ico { border-color: var(--bad); color: var(--bad); }
+.pc-again { display: none; margin-top: 10px; padding: 9px 22px; border-radius: 99px; border: 2px solid var(--blue); background: #fff; color: var(--ink); font-weight: 600; cursor: pointer; box-shadow: 0 0 0 4px rgba(47,95,224,.14); }
+.pc-again:focus-visible { outline: 3px solid rgba(47,95,224,.4); outline-offset: 3px; }
+[data-state="ok"] .pc-again, [data-state="err"] .pc-again { display: inline-block; }
+
+/* luồng thanh toán: thẻ ra giữa, form và đơn ẩn đi */
+.pc:not([data-state="form"]) .pc-body { grid-template-columns: minmax(0,1fr); }
+.pc:not([data-state="form"]) .pc-right, .pc:not([data-state="form"]) .pc-order { display: none; }
+.pc:not([data-state="form"]) .pc-status { display: flex; }
+.pc:not([data-state="form"]) .pc-left { justify-content: center; padding-top: 32px; }
+.pc:not([data-state="form"]) .pc-slot { max-width: 440px; }
+
+.pc-shake { animation: pc-shake .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes pc-shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-9px); } 40%, 60% { transform: translateX(9px); } }
+@keyframes pc-pop { 0% { transform: translateY(-.8cqw) scale(1.25); opacity: .3; } 100% { transform: none; opacity: 1; } }
+@keyframes pc-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 820px) {
+  .pc-frame { padding: 24px 12px 20px; }
+  .pc-body, .pc:not([data-state="form"]) .pc-body { grid-template-columns: minmax(0,1fr); min-height: 0; }
+  .pc-left { padding: 28px 18px 24px; }
+  .pc-right { padding: 24px 18px 22px; }
+  .pc-top { padding: 14px 18px 0; }
+  .pc-steps { gap: 8px; font-size: 12.5px; }
+  .pc-steps li:not(.cur) span { display: none; }
+  .pc-steps li + li::before { width: 10px; margin-right: 0; }
+  .pc:not([data-state="form"]) .pc-left { min-height: 420px; }
+}
+@media (max-width: 420px) { .pc-two { gap: 10px; } .pc-in { padding: 0 12px; gap: 8px; } .pc-brand span { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .pc *, .pc *::before, .pc *::after { transition: none !important; animation: none !important; }
+  .pc-tilt { transform: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=956765dae1"></script>
+<div class="pc-page">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">Màn hình · thanh toán</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(40px,7vw,96px)">Thanh toán thẻ</h1>
+    <p class="aw-lead">Màn thanh toán mà chính tấm thẻ là biểu mẫu: gõ tới đâu thẻ xanh hiện tới đó, số tự tách nhóm 4, thẻ nghiêng theo con trỏ, vào ô CVC thì thẻ lật ra mặt sau. Bấm Pay, thẻ ra giữa màn với viền sáng xanh, rồi chuyển xanh lá hoặc đỏ.</p>
+    <p class="aw-lead" style="font-size:14px">Dựng lại từ reel Facebook «Payment, but make it satisfying» (Code &amp; Chill). Chữ trong màn mẫu giữ tiếng Anh như video. Số tiền chép từ khung hình ($1,180.00 + $68.00 = $1,248.00). Hai số thử: 4242… duyệt, 4000 0000 0000 0002 bị từ chối. HTML + CSS + JS thuần, dữ liệu gõ vào không rời khỏi trang.</p>
+  </div>
+  <section class="pc-frame" aria-label="Màn thanh toán thẻ tín dụng, bản dựng lại">
+    <div class="pc" id="pc" data-state="form">
+      <header class="pc-top">
+        <div class="pc-brand"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></i>SABLE <span>CHECKOUT</span></div>
+        <ol class="pc-steps" aria-label="Các bước thanh toán">
+          <li><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b><span>Your bag</span></li>
+          <li><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b><span>Delivery</span></li>
+          <li class="cur" aria-current="step"><b>3</b><span>Payment</span></li>
+        </ol>
+      </header>
+      <div class="pc-body">
+        <div class="pc-left">
+          <div class="pc-slot" id="pc-slot">
+            <div class="pc-card" id="pc-card">
+              <span class="pc-glow"></span>
+              <div class="pc-tilt" id="pc-tilt"><div class="pc-inner">
+                <div class="pc-face pc-front">
+                  <div class="pc-chip"></div>
+                  <div class="pc-nfc"><svg viewBox="0 0 12 16"><path d="M3 4c2 2.5 2 5.500 0 8M6.500 2.500c3 3.500 3 7.500 0 11"/></svg></div>
+                  <div class="pc-mark">SABLE<small>RESERVE</small></div>
+                  <div class="pc-pan" id="pc-pan" aria-hidden="true"></div>
+                  <div class="pc-meta"><div><small>CARDHOLDER</small><i id="pc-m-name">A. HASIB</i></div><div><small>EXPIRES</small><i id="pc-m-exp">••/••</i></div></div>
+                  <div class="pc-visa">VISA</div>
+                  <span class="pc-sheen"></span>
+                </div>
+                <div class="pc-face pc-back">
+                  <div class="pc-stripe"></div>
+                  <div class="pc-sign"><i id="pc-m-cvc">•••</i></div>
+                  <p class="pc-fine">This card is issued by Sable Financial pursuant to a licence. Use is subject to the cardholder agreement. If found, return to any Sable branch.</p>
+                  <div class="pc-visa">VISA</div>
+                  <span class="pc-sheen"></span>
+                </div>
+              </div></div>
+            </div>
+          </div>
+          <div class="pc-status" role="status" aria-live="polite">
+            <span class="pc-ico"><svg class="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg><svg class="i-bad" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+            <h3 id="pc-st-t">Authorising with your bank</h3>
+            <p id="pc-st-s">Visa •••• 4242 · $1,248.00</p>
+            <button type="button" class="pc-again" id="pc-again">Run it again</button>
+          </div>
+          <div class="pc-order">
+            <h3>Your order</h3>
+            <p><span>Reserve membership<small>Annual · renews Aug 2027</small></span><span>$1,180.00</span></p>
+            <p><span>Priority delivery</span><span class="inc">Included</span></p>
+            <p><span>Estimated tax</span><span>$68.00</span></p>
+            <p class="tot"><span>Total due today</span><b>$1,248<small>.00</small></b></p>
+          </div>
+        </div>
+        <form class="pc-right" id="pc-form" novalidate>
+          <h2>Payment details</h2>
+          <p>Enter your card to complete the transaction.</p>
+          <div class="pc-f" id="f-name"><label class="pc-fl" for="pc-name">Cardholder name</label>
+            <div class="pc-in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg><input id="pc-name" value="A. HASIB" autocomplete="cc-name" placeholder="Name on card" maxlength="26"></div>
+            <span class="pc-fe">Enter the name on the card.</span></div>
+          <div class="pc-f" id="f-num"><label class="pc-fl" for="pc-num">Card number</label>
+            <div class="pc-in"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.500"/><path d="M3 10.500h18"/></svg><input id="pc-num" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="19"><b id="pc-brand">VISA</b></div>
+            <span class="pc-fe" id="pc-num-e">Enter a 16-digit Visa number.</span></div>
+          <div class="pc-two">
+            <div class="pc-f" id="f-exp"><label class="pc-fl" for="pc-exp">Expiry date</label>
+              <div class="pc-in"><svg viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="14" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></svg><input id="pc-exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7"></div>
+              <span class="pc-fe">Use a future MM / YY.</span></div>
+            <div class="pc-f" id="f-cvc"><label class="pc-fl" for="pc-cvc">CVC <em>· back of card</em></label>
+              <div class="pc-in"><svg viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/></svg><input id="pc-cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" maxlength="3"></div>
+              <span class="pc-fe">3 digits.</span></div>
+          </div>
+          <label class="pc-save"><input type="checkbox" id="pc-save" checked><i><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><span><b>Save this card for next time</b><small>Stored by Sable, never by the merchant</small></span></label>
+          <button type="submit" class="pc-pay" id="pc-pay"><svg viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/></svg>Pay $1,248.00<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <p class="pc-trust"><span><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.500-7 10-4-1.500-7-5-7-10V6z"/></svg>PCI-DSS Level 1</span><span><svg viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/></svg>256-bit TLS</span><small>Sable never stores your CVC</small></p>
+        </form>
+      </div>
+    </div>
+    <p class="pc-cap">Type a card. Reach for the CVC.</p>
+    <div class="pc-chips"><button type="button" data-fill="4242424242424242">4242 4242 4242 4242 approves</button><button type="button" data-fill="4000000000000002">4000 0000 0000 0002 declines</button></div>
+    <p class="pc-foot">Rê chuột (hoặc chạm) lên thẻ để nghiêng. Bấm vào ô CVC để lật thẻ, bỏ ô thì thẻ lật lại. Bấm một chip để điền sẵn thẻ thử rồi bấm Pay. Không có yêu cầu mạng nào, toàn bộ chạy trong trang.</p>
+  </section>
+</div>
+</main>
+<script>
+// Biến thể của pattern (sổ patterns.json trỏ tới các id này).
+const VARIANTS = [{ id: 'form', vi: 'Form + thẻ phản chiếu' }, { id: 'pay', vi: 'Luồng thanh toán' }];
+const $ = (id) => document.getElementById(id);
+const root = $('pc'), card = $('pc-card'), slot = $('pc-slot'), tilt = $('pc-tilt');
+const name = $('pc-name'), num = $('pc-num'), exp = $('pc-exp'), cvc = $('pc-cvc');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const digits = (s) => s.replace(/\D/g, '');
+let prevPan = '', timer = 0;
+
+// ---- thẻ phản chiếu form ----
+function render() {
+  const d = digits(num.value).padEnd(16, '•'), pan = d.match(/.{4}/g);
+  $('pc-pan').innerHTML = pan.map((g, gi) => '<span>' + [...g].map((c, ci) => {
+    const k = gi * 4 + ci, dot = c === '•', pop = !dot && c !== prevPan[k];
+    return `<span class="${dot ? 'dot' : ''}${pop ? ' pop' : ''}">${c}</span>`;
+  }).join('') + '</span>').join('');
+  prevPan = d;
+  $('pc-m-name').textContent = name.value.trim().toUpperCase() || 'FULL NAME';
+  const e = digits(exp.value).padEnd(4, '•');
+  $('pc-m-exp').textContent = e.slice(0, 2) + '/' + e.slice(2);
+  $('pc-m-cvc').textContent = digits(cvc.value).padEnd(3, '•');
+  $('pc-brand').classList.toggle('on', digits(num.value)[0] === '4');
+}
+num.addEventListener('input', () => {
+  const pos = num.selectionStart, before = digits(num.value.slice(0, pos)).length;
+  num.value = digits(num.value).slice(0, 16).replace(/(.{4})(?=.)/g, '$1 ');
+  let i = 0, c = 0;
+  while (i < num.value.length && c < before) { if (/\d/.test(num.value[i])) c++; i++; }
+  num.setSelectionRange(i, i); // ponytail: giữ con trỏ theo số chữ số; không xử lý IME
+  render();
+});
+exp.addEventListener('input', () => {
+  let d = digits(exp.value).slice(0, 4);
+  if (d.length === 1 && +d > 1) d = '0' + d; // 3 -> 03
+  exp.value = d.length > 2 ? d.slice(0, 2) + ' / ' + d.slice(2) : d;
+  render();
+});
+cvc.addEventListener('input', () => { cvc.value = digits(cvc.value).slice(0, 3); render(); });
+name.addEventListener('input', render);
+for (const [el, f] of [[name, 'f-name'], [num, 'f-num'], [exp, 'f-exp'], [cvc, 'f-cvc']]) el.addEventListener('input', () => $(f).classList.remove('bad'));
+
+// ---- lật thẻ khi vào CVC ----
+const flip = (on) => card.classList.toggle('is-flip', on);
+cvc.addEventListener('focus', () => flip(true));
+cvc.addEventListener('blur', () => flip(false));
+
+// ---- nghiêng theo con trỏ ----
+slot.addEventListener('pointermove', (e) => {
+  if (still.matches || root.dataset.state !== 'form') return;
+  const r = slot.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  tilt.classList.add('is-live');
+  tilt.style.setProperty('--ry', ((x - .5) * 22).toFixed(1) + 'deg');
+  tilt.style.setProperty('--rx', ((.5 - y) * 18).toFixed(1) + 'deg');
+  card.style.setProperty('--mx', (x * 100).toFixed(0) + '%'); card.style.setProperty('--my', (y * 100).toFixed(0) + '%');
+  card.querySelectorAll('.pc-sheen').forEach((s) => { s.style.setProperty('--mx', (x * 100).toFixed(0) + '%'); s.style.setProperty('--my', (y * 100).toFixed(0) + '%'); });
+});
+slot.addEventListener('pointerleave', () => { tilt.classList.remove('is-live'); tilt.style.setProperty('--rx', '0deg'); tilt.style.setProperty('--ry', '0deg'); });
+
+// ---- đổi trạng thái; thẻ trượt từ chỗ cũ sang chỗ mới (FLIP) ----
+function setState(s) {
+  const a = card.getBoundingClientRect();
+  root.dataset.state = s;
+  if (s !== 'form') { tilt.style.setProperty('--rx', '0deg'); tilt.style.setProperty('--ry', '0deg'); }
+  const b = card.getBoundingClientRect();
+  if (still.matches || !card.animate || !b.width) return;
+  const k = a.width / b.width;
+  card.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${k})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.3,1.1,.4,1)' });
+}
+const shake = (el) => { el.classList.remove('pc-shake'); void el.offsetWidth; el.classList.add('pc-shake'); el.addEventListener('animationend', () => el.classList.remove('pc-shake'), { once: true }); };
+
+// ---- kiểm tra form ----
+function validate() {
+  const d = digits(num.value), e = digits(exp.value), now = new Date(), yy = now.getFullYear() % 100, mm = now.getMonth() + 1;
+  const mo = +e.slice(0, 2), yr = +e.slice(2);
+  const bad = {
+    'f-name': !name.value.trim(),
+    'f-num': d.length !== 16 || d[0] !== '4',
+    'f-exp': e.length !== 4 || mo < 1 || mo > 12 || yr < yy || (yr === yy && mo < mm),
+    'f-cvc': digits(cvc.value).length !== 3,
+  };
+  $('pc-num-e').textContent = d.length !== 16 ? 'Enter a 16-digit Visa number.' : 'This demo accepts Visa only (starts with 4).';
+  let first = null;
+  for (const [f, v] of Object.entries(bad)) { $(f).classList.toggle('bad', v); if (v && !first) first = f; }
+  return first;
+}
+
+// ---- luồng thanh toán ----
+const money = '$1,248.00';
+$('pc-form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const first = validate();
+  if (first) { shake($('pc-pay')); $(first).querySelector('input').focus(); return; }
+  const d = digits(num.value), last4 = d.slice(-4), decline = d === '4000000000000002';
+  flip(false); document.activeElement.blur();
+  $('pc-st-t').textContent = 'Authorising with your bank';
+  $('pc-st-s').textContent = `Visa •••• ${last4} · ${money}`;
+  setState('busy');
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (decline) {
+      setState('err');
+      $('pc-st-t').textContent = 'Card declined';
+      $('pc-st-s').textContent = `Visa •••• ${last4} · your bank said no. Try another card.`;
+      $('pc-again').textContent = 'Try another card';
+      shake(slot);
+    } else {
+      setState('ok');
+      $('pc-st-t').textContent = `Paid ${money} · Visa ${last4}`;
+      $('pc-st-s').textContent = `Visa •••• ${last4} · receipt on its way to you`;
+      $('pc-again').textContent = 'Run it again';
+    }
+    $('pc-again').focus({ preventScroll: true });
+  }, still.matches ? 600 : 1900);
+});
+$('pc-again').addEventListener('click', () => {
+  const wasErr = root.dataset.state === 'err';
+  clearTimeout(timer);
+  setState('form');
+  num.value = cvc.value = ''; // thẻ bị từ chối: giữ tên + hạn, đổi số; chạy lại: về trắng
+  if (!wasErr) { exp.value = ''; name.value = 'A. HASIB'; }
+  num.focus({ preventScroll: true }); render();
+});
+
+// ---- chip điền thẻ thử ----
+document.querySelectorAll('[data-fill]').forEach((b) => b.addEventListener('click', () => {
+  if (root.dataset.state !== 'form') $('pc-again').click();
+  num.value = b.dataset.fill; num.dispatchEvent(new Event('input'));
+  if (!digits(exp.value)) { exp.value = '1228'; exp.dispatchEvent(new Event('input')); }
+  if (!cvc.value) { cvc.value = '123'; cvc.dispatchEvent(new Event('input')); }
+  if (!name.value.trim()) { name.value = 'A. HASIB'; render(); }
+  $('pc-pay').focus({ preventScroll: true });
+}));
+render();
+</script>
+<script src="/search.js?v=956765dae1" defer></script><script src="/stats.js?v=956765dae1" defer></script>
+</body>
+</html>

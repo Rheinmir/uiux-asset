@@ -2723,5 +2723,28 @@
         "use": "7 thẻ đứng riêng ở trạng thái đã quyết, kèm vai của từng thẻ."
       }
     ]
+  },
+  {
+    "id": "pay-card",
+    "vi": "Thanh toán thẻ",
+    "en": "Payment method card",
+    "use": "Màn nhập thẻ tín dụng: thẻ xanh phản chiếu trực tiếp tên, số, hạn; nghiêng theo con trỏ; lật mặt sau khi vào ô CVC; bấm Pay thì thẻ có viền sáng xanh dương (đang xử lý), xanh lá (duyệt) hoặc đỏ rung (từ chối). Số thử 4242… duyệt, 4000 0000 0000 0002 từ chối.",
+    "page": "pay-card.html",
+    "added": "2026-12-07",
+    "from": "Reel Facebook «Payment, but make it satisfying» của Code & Chill (Component 90, Payment Method Animation), owner gửi ở phòng Hang uiux-giatbh (m1a22b5ecb2d0f30, «ui nhập thẻ credit card này»). Dựng từ khung hình; tên dịch vụ và thẻ là đồ giả, không gửi dữ liệu đi đâu.",
+    "variants": [
+      {
+        "id": "form",
+        "vi": "Form + thẻ phản chiếu",
+        "en": "Form + live card",
+        "use": "Gõ tên, số, hạn thì thẻ xanh hiện theo, số tự tách nhóm 4, thẻ nghiêng theo con trỏ, vào ô CVC thì thẻ lật ra mặt sau."
+      },
+      {
+        "id": "pay",
+        "vi": "Luồng thanh toán",
+        "en": "Pay flow",
+        "use": "Bấm Pay: thẻ có viền sáng xanh dương rồi xanh lá (duyệt) hoặc đỏ rung (từ chối); chip điền sẵn số thử 4242… và 4000 0000 0000 0002."
+      }
+    ]
   }
 ]
