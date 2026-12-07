@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra website — uiux-asset</title>
+<meta name="description" content="Chấm một website trên 100: 61 tiêu chí trong 8 nhóm (chức năng, UX/UI, nghiệp vụ, pháp lý, SEO, tốc độ, bảo mật, ngôn ngữ), dựng lại cách chấm của vimuse.app, kèm cách sửa từng mục.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=d31c697dca">
+<style>
+.wc-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.wc { --line: var(--aw-border-gray); --card: var(--aw-bg-white); --mut: var(--aw-ink2); --ok: #1f8a4c; --bad: #c2410c; }
+.wc h2 { margin: 0 0 12px; font: 600 clamp(20px, 2.2vw, 26px)/1.25 var(--aw-font); letter-spacing: -.01em; }
+.wc p { margin: 0; font: 400 15px/1.6 var(--aw-font); }
+.wc .mut { color: var(--mut); }
+.wc-box { min-width: 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.wc-form { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .wc-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; } }
+.wc-form label { display: flex; flex-direction: column; gap: 6px; font: 600 13px/1.3 var(--aw-font); }
+.wc-form input, .wc-form select { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; font: 400 15px/1 var(--aw-font); min-width: 0; }
+.wc-form button { height: 44px; }
+.wc-hint { margin-top: 10px; font: 400 13px/1.5 var(--aw-font); color: var(--mut); }
+.wc-err { margin-top: 10px; color: var(--bad); font: 500 14px/1.5 var(--aw-font); }
+.wc-top { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .wc-top { grid-template-columns: 280px minmax(0, 1fr); } .wc-total { position: sticky; top: 76px; } }
+.wc-total { display: flex; flex-direction: column; gap: 10px; }
+.wc-total b { font: 600 clamp(56px, 7vw, 84px)/1 var(--aw-font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.wc-total b small { font-size: .32em; font-weight: 500; color: var(--mut); letter-spacing: 0; }
+.wc-meta { font: 400 13px/1.6 var(--aw-font); color: var(--mut); word-break: break-word; }
+.wc-crit { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--bad) 10%, transparent); color: var(--bad); font: 600 13px/1.45 var(--aw-font); }
+.wc-groups { display: flex; flex-direction: column; gap: 10px; }
+.wc-g { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.wc-g > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 6px 12px; padding: 14px 16px; }
+.wc-g > summary::-webkit-details-marker { display: none; }
+.wc-g > summary strong { font: 600 15px/1.3 var(--aw-font); }
+.wc-g > summary em { font: 400 12px/1.3 var(--aw-font); color: var(--mut); font-style: normal; margin-left: 6px; }
+.wc-g > summary output { grid-row: span 2; align-self: center; text-align: right; font: 600 22px/1 var(--aw-font); font-variant-numeric: tabular-nums; }
+.wc-bar { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--aw-ink) 10%, transparent); overflow: hidden; }
+.wc-bar i { display: block; height: 100%; border-radius: inherit; background: var(--aw-ink); }
+.wc-rows { border-top: 1px solid var(--line); }
+.wc-r { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); font: 400 14px/1.45 var(--aw-font); }
+.wc-r:last-child { border-bottom: 0; }
+.wc-r .st { grid-row: span 2; align-self: start; justify-self: start; padding: 2px 8px; border-radius: 999px; font: 600 12px/18px var(--aw-font); white-space: nowrap; }
+.wc-r .st.pass { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.wc-r .st.fail { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.wc-r .st.na { background: color-mix(in srgb, var(--aw-ink) 8%, transparent); color: var(--mut); }
+.wc-r .t small { margin-left: 6px; color: var(--mut); font-size: 12px; }
+.wc-r .fix { color: var(--mut); font-size: 13px; }
+.wc-tw { overflow-x: auto; }
+.wc-t { width: 100%; min-width: 560px; border-collapse: collapse; font: 400 14px/1.45 var(--aw-font); }
+.wc-t th { padding: 8px 12px; text-align: left; font: 600 12px/1.3 var(--aw-font); color: var(--mut); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.wc-t td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.wc-t td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wc ol, .wc ul { margin: 0; padding-left: 20px; font: 400 15px/1.7 var(--aw-font); }
+.wc code { font-size: .92em; }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=d31c697dca"></script>
+<div class="wc-page wc">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Tài nguyên</span><span class="aw-tag aw-tag--medium">61 tiêu chí</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(40px,7vw,96px)">Kiểm tra website</h1>
+    <p class="aw-lead">Nhập tên miền, trang đọc trang chủ và vài địa chỉ đi kèm, chấm 61 tiêu chí trong 8 nhóm rồi chỉ mục chưa đạt kèm cách sửa. Cách chấm dựng lại từ công cụ «Kiểm tra website» của vimuse.app.</p>
+  </div>
+
+  <section class="wc-box" id="cham">
+    <form class="wc-form" id="f">
+      <label>Tên miền<input id="d" name="domain" placeholder="vidu.vn" autocomplete="off" required></label>
+      <label>Tiếng của khách<select id="lang">
+        <option value="auto">Tự nhận theo web</option><option value="vi">Tiếng Việt</option><option value="en">English</option>
+        <option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option><option value="th">ไทย</option>
+        <option value="id">Indonesia</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option></select></label>
+      <label>Ở nước<select id="country">
+        <option value="auto">Tự nhận theo web</option><option value="VN">Việt Nam</option><option value="US">Hoa Kỳ</option>
+        <option value="GB">Vương quốc Anh</option><option value="DE">Đức</option><option value="FR">Pháp</option><option value="JP">Nhật Bản</option>
+        <option value="KR">Hàn Quốc</option><option value="SG">Singapore</option><option value="TH">Thái Lan</option><option value="AU">Úc</option></select></label>
+      <button class="aw-btn aw-btn--medium" id="go" type="submit">Kiểm tra</button>
+    </form>
+    <p class="wc-hint">Chỉ đọc những gì khách nào cũng xem được. Không lưu tên miền, không lưu báo cáo. 10 lượt mỗi giờ.</p>
+    <p class="wc-err" id="err" hidden></p>
+  </section>
+
+  <section id="out" hidden>
+    <div class="wc-top">
+      <div class="wc-box wc-total" aria-live="polite">
+        <span class="mut" style="font:600 13px/1 var(--aw-font)">Điểm tổng</span>
+        <b id="ov">–<small>/100</small></b>
+        <div class="wc-crit" id="crit" hidden></div>
+        <div class="wc-meta" id="meta"></div>
+      </div>
+      <div class="wc-groups" id="groups"></div>
+    </div>
+  </section>
+
+  <section class="wc-box" id="cach-cham">
+    <h2>Cách chấm</h2>
+    <ol>
+      <li>Mỗi tiêu chí cho một kết quả: <b>Đạt</b>, <b>Chưa đạt</b> hoặc <b>Không xét</b> (không đo được, ví dụ mục ô mật khẩu khi trang không có ô mật khẩu).</li>
+      <li>Điểm nhóm = trọng số đã đạt ÷ trọng số các tiêu chí chấm được × 100, làm tròn. Nhóm không có tiêu chí nào chấm được thì không có điểm.</li>
+      <li>Điểm tổng = trung bình có trọng số của các nhóm có điểm: Chức năng 20, UX/UI 15, SEO 15, 5 nhóm còn lại 10. Nhóm không có điểm bị bỏ ra, phần còn lại chia lại.</li>
+      <li>Trọng số tiêu chí: nghiêm trọng 5, quan trọng 3, nhẹ 2, cộng 17 mục chỉnh riêng (HTTPS 7, viewport 4, X-Frame-Options 1…). vimuse không công bố trọng số; bộ số này cho đúng 32 điểm nhóm và 4 điểm tổng của 4 báo cáo đối chiếu bên dưới, khi dùng kết quả từng tiêu chí của chính họ.</li>
+      <li>Bốn lỗi «nghiêm trọng» được liệt kê riêng: trang chủ không mở, không HTTPS, form gửi qua kênh không mã hoá, lộ khoá bí mật. Chúng không chặn điểm.</li>
+    </ol>
+    <p class="mut" style="margin-top:12px">Giới hạn: chỉ đọc HTML máy chủ trả về (không chạy JavaScript) và đo thời gian từ máy chủ chấm. Một số web trả HTML khác nhau theo vùng hoặc theo trình duyệt, nên điểm có thể lệch với công cụ chạy ở nơi khác.</p>
+  </section>
+
+  <section class="wc-box">
+    <h2>Đối chiếu với vimuse.app (7/12)</h2>
+    <div class="wc-tw"><table class="wc-t">
+      <thead><tr><th>Web</th><th>vimuse</th><th>Trang này</th><th>Tiêu chí trùng kết quả</th><th>Ghi chú</th></tr></thead>
+      <tbody>
+        <tr><td>vimuse.app</td><td class="num">99</td><td class="num">99</td><td class="num">61/61</td><td>Dùng để khớp trọng số</td></tr>
+        <tr><td>example.com</td><td class="num">76</td><td class="num">76</td><td class="num">61/61</td><td>Dùng để khớp trọng số</td></tr>
+        <tr><td>info.cern.ch</td><td class="num">52</td><td class="num">52</td><td class="num">61/61</td><td>Dùng để khớp trọng số</td></tr>
+        <tr><td>vnexpress.net</td><td class="num">89</td><td class="num">75</td><td class="num">47/61</td><td>Web lạ, không dùng khi khớp. Lệch vì web trả HTML và tiêu đề bảo mật khác nhau cho máy chấm ở Singapore và ở Việt Nam.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="wc-box">
+    <h2>61 tiêu chí</h2>
+    <div class="wc-tw"><table class="wc-t" id="crits"><thead><tr><th>Nhóm</th><th>Tiêu chí</th><th>Mức</th><th>Trọng số</th></tr></thead><tbody></tbody></table></div>
+    <p class="mut" style="margin-top:12px">Cho agent: <code>GET /api/webcheck?criteria</code> trả danh sách này; <code>POST /api/webcheck {"domain":"vidu.vn"}</code> trả báo cáo JSON.</p>
+  </section>
+</div>
+</main>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SEV = { critical: 'Nghiêm trọng', major: 'Quan trọng', minor: 'Nhẹ' };
+  const ST = { pass: 'Đạt', fail: 'Chưa đạt', na: 'Không xét' };
+  let META = null;
+  const meta = () => META || (META = fetch('../api/webcheck?criteria').then((r) => r.json()));
+
+  meta().then(({ groups, criteria }) => {
+    const gname = Object.fromEntries(groups.map((g) => [g.id, g.name]));
+    $('#crits tbody').innerHTML = criteria.map((c) => `<tr><td>${esc(gname[c.cat])}</td><td>${esc(c.title)}</td><td>${SEV[c.severity]}</td><td class="num">${c.weight}</td></tr>`).join('');
+  }).catch(() => {});
+
+  const q = new URLSearchParams(location.search).get('d');
+  if (q) { $('#d').value = q; setTimeout(() => $('#f').requestSubmit(), 0); }
+
+  $('#f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const domain = $('#d').value.trim();
+    if (!domain) return;
+    $('#err').hidden = true; $('#go').disabled = true; $('#go').textContent = 'Đang kiểm tra…';
+    try {
+      const [r, m] = await Promise.all([
+        fetch('../api/webcheck', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ domain, lang: $('#lang').value, country: $('#country').value }) }).then(async (x) => ({ ok: x.ok, j: await x.json().catch(() => ({})) })),
+        meta()]);
+      if (!r.ok || !r.j.report) throw new Error(r.j.error || 'Không chấm được web này.');
+      render(r.j.report, m);
+      history.replaceState(null, '', `?d=${encodeURIComponent(r.j.report.host)}`);
+    } catch (err) {
+      $('#err').textContent = err.message; $('#err').hidden = false;
+    } finally { $('#go').disabled = false; $('#go').textContent = 'Kiểm tra'; }
+  });
+
+  function render(rep, { groups, criteria }) {
+    const byId = Object.fromEntries(criteria.map((c) => [c.id, c]));
+    $('#out').hidden = false;
+    $('#ov').innerHTML = `${rep.overall ?? '–'}<small>/100</small>`;
+    const crit = rep.critical.map((id) => byId[id]?.title || id);
+    $('#crit').hidden = !crit.length;
+    $('#crit').textContent = crit.length ? `Lỗi nghiêm trọng: ${crit.join('; ')}` : '';
+    $('#meta').innerHTML = [esc(rep.url), `HTTP ${rep.status} · ${rep.ms} ms · ${rep.kb} KB`,
+      `Khách mục tiêu: ${esc(rep.target.lang)}${rep.target.country ? ' · ' + esc(rep.target.country) : ''}`,
+      rep.jsOnly ? 'Trang chỉ hiện nội dung sau khi chạy JavaScript: các mục đọc nội dung ghi «Không xét».' : ''].filter(Boolean).join('<br>');
+    $('#groups').innerHTML = groups.map((g) => {
+      const rs = rep.results.filter((x) => x.cat === g.id);
+      const fails = rs.filter((x) => x.status === 'fail').length;
+      const v = rep.cats[g.id];
+      const rows = rs.sort((a, b) => ({ fail: 0, pass: 1, na: 2 }[a.status] - { fail: 0, pass: 1, na: 2 }[b.status])).map((x) => {
+        const c = byId[x.id] || {};
+        return `<div class="wc-r"><span class="st ${x.status}">${ST[x.status]}</span><span class="t">${esc(c.title)}${x.detail ? `<small>${esc(x.detail)}</small>` : ''}</span>`
+          + (x.status === 'fail' ? `<span class="fix">${esc(c.fix)}</span>` : '<span></span>') + '</div>';
+      }).join('');
+      return `<details class="wc-g"${fails ? ' open' : ''}><summary><strong>${esc(g.name)}<em>${g.weight}% · ${fails} mục chưa đạt</em></strong>`
+        + `<output>${v ?? '–'}</output><span class="wc-bar"><i style="width:${v ?? 0}%"></i></span></summary><div class="wc-rows">${rows}</div></details>`;
+    }).join('');
+  }
+})();
+</script>
+</body>
+</html>

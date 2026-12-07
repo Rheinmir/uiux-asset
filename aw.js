@@ -77,7 +77,8 @@
       ['patterns/accent-rule.html', 'Một màu nhấn', '2 màu nền + 1 màu cho nút, thử nheo mắt', 3],
       ['skills/', 'Skills', 'Claude skill từ một bài viết', 40],
       ['rules/', 'Chuẩn UI Hang', '244 luật đo được, audit tự động', 244],
-      ['scoring/', 'Chấm điểm UI/UX', 'Rubric 10 tiêu chí, chấm thử, bộ tài liệu', 10]]]];
+      ['scoring/', 'Chấm điểm UI/UX', 'Rubric 10 tiêu chí, chấm thử, bộ tài liệu', 10],
+      ['webcheck/', 'Kiểm tra website', '61 tiêu chí, 8 nhóm, chỉ cách sửa', 61]]]];
   window.AW_CAT = CAT;
   const url = location.href.split('#')[0], base = url.split('?')[0], flat = CAT.flatMap(([id, , , it]) => it.map(([p]) => [id, R + p]));
   const on = (flat.find(([, u]) => u === url) || flat.find(([, u]) => base.startsWith(u.split('?')[0])) || [])[0];   // nhóm của trang đang xem
