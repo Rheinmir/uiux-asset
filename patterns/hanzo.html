@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanzo · studio thiết kế theo gói — uiux-asset</title>
+<meta name="description" content="Landing page studio thiết kế theo gói tháng (mẫu Framer «Hanzo» của Easyfast): tiêu đề chèn ảnh viên thuốc, huy hiệu còn chỗ, chữ hiện dần khi cuộn, 3 thẻ bước nghiêng, case study, giá có công tắc Monthly/Custom, FAQ mở gập, khối Let's Connect tối.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=d31c697dca">
+<style>
+.hz-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.hz-page > .aw-sotd a { color: inherit; }
+/* Site: nền xám sáng riêng, không theo theme của trang (giống bản gốc). Co giãn theo khung bằng container query. */
+.hz { --bg: #e9e9ea; --bg2: #f3f3f4; --card: #fff; --ink: #0c0c0d; --ink2: #6b6b70; --ink3: #a6a6ab; --line: #dcdcdf; --acc: #ff5a1f; --ok: #22c55e;
+  container: hz / inline-size; position: relative; border-radius: 22px; overflow: clip; color: var(--ink);
+  background: radial-gradient(120% 60% at 20% 0%, #fafafa 0%, var(--bg) 55%) var(--bg);
+  font: 400 15px/1.5 "Inter", "Inter Display", var(--aw-font); letter-spacing: -.01em; }
+.hz *, .hz *::before, .hz *::after { box-sizing: border-box; }
+.hz button { font: inherit; color: inherit; cursor: pointer; }
+.hz a { color: inherit; text-decoration: none; }
+:where(.hz) :where(h2, h3, p) { margin: 0; }
+.hz-sec { padding: 88px 6% 0; }
+.hz-eyebrow { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--ink3); font: italic 400 13px/1 Georgia, "Times New Roman", serif; }
+.hz-eyebrow::before, .hz-eyebrow::after { content: ""; width: 28px; height: 1px; background: var(--line); }
+.hz-h2 { margin-top: 10px; text-align: center; font-size: clamp(26px, 4.2cqi, 44px); font-weight: 500; letter-spacing: -.045em; line-height: 1.05; }
+.hz-h2 span { color: var(--ink3); }
+/* Thanh trên: logo viên thuốc + nút menu tròn, dính đầu khung. */
+.hz-top { position: sticky; top: var(--hz-top, 70px); z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 16px 6%; pointer-events: none; }
+.hz-top > * { pointer-events: auto; }
+.hz-logo { padding: 8px 16px; border-radius: 999px; background: var(--card); font-weight: 700; font-size: 13px; letter-spacing: -.02em; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px -8px rgba(0,0,0,.18); }
+.hz-burger { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px -8px rgba(0,0,0,.18); }
+.hz-burger i, .hz-burger i::before { display: block; width: 12px; height: 1.5px; background: var(--ink); border-radius: 1px; transition: transform .3s; position: relative; }
+.hz-burger i::before { content: ""; position: absolute; top: 4px; }
+.hz-burger i { top: -2px; }
+.hz-burger[aria-expanded="true"] i { transform: translateY(2px) rotate(45deg); }
+.hz-burger[aria-expanded="true"] i::before { transform: translateY(-4px) rotate(-90deg); }
+.hz-menu { position: absolute; top: 60px; right: 6%; z-index: 6; width: min(260px, 80%); padding: 8px; border-radius: 18px; background: var(--card); box-shadow: 0 20px 50px -20px rgba(0,0,0,.35); transform-origin: top right; transition: opacity .25s, transform .25s; }
+.hz-menu[hidden] { display: block; opacity: 0; transform: scale(.92); pointer-events: none; }
+.hz-menu a { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 10px; font-weight: 500; }
+.hz-menu a:hover { background: var(--bg2); }
+.hz-menu a span { color: var(--ink3); font-size: 12px; }
+/* Hero: huy hiệu còn chỗ, tiêu đề lớn có ảnh viên thuốc chèn giữa chữ, nút đen + nhóm avatar. */
+.hz-hero { padding: 40px 6% 0; text-align: center; }
+.hz-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--card); font-size: 12px; font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 16px -10px rgba(0,0,0,.25); }
+.hz-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(34,197,94,.5); animation: hzPing 2s infinite; }
+@keyframes hzPing { 70% { box-shadow: 0 0 0 6px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+.hz-h1 { margin: 26px auto 0; max-width: 11em; font-size: clamp(38px, 8.4cqi, 96px); font-weight: 500; letter-spacing: -.06em; line-height: .98; }
+.hz-h1 .l { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .22em; }
+.hz-h1 .g { color: #8a8a8f; }
+.hz-pill { display: inline-block; position: relative; width: 1.6em; height: 1.02em; border-radius: .26em; overflow: hidden; vertical-align: middle; box-shadow: 0 .05em .02em rgba(255,255,255,.6) inset, 0 .12em .3em -.06em rgba(0,0,0,.45); transform: rotate(var(--r, -4deg)); transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+.hz-pill:hover { transform: rotate(calc(var(--r, -4deg) * -1)) scale(1.08); }
+.hz-pill.p1 { background: linear-gradient(135deg, #3b37c9, #6e5ef7); --r: -5deg; }
+.hz-pill.p1 b { position: absolute; width: 34%; height: 70%; top: 12%; border-radius: .08em; }
+.hz-pill.p1 b:nth-child(1) { left: 14%; background: linear-gradient(#ff5a5f, #ffb020); transform: rotate(-8deg); }
+.hz-pill.p1 b:nth-child(2) { left: 50%; background: linear-gradient(#1e3a8a, #22d3ee); transform: rotate(6deg); }
+.hz-pill.p1 b:nth-child(3) { left: 8%; right: 8%; width: auto; height: 22%; top: 74%; background: linear-gradient(90deg, #facc15, #16a34a); }
+.hz-pill.p2 { background: linear-gradient(160deg, #2b2b2e, #0f0f10); --r: 4deg; }
+.hz-pill.p2 b { position: absolute; left: 18%; top: 34%; font: 800 .26em/1 "Inter", sans-serif; letter-spacing: -.02em; color: #d4d4d8; font-style: italic; }
+.hz-sub { margin: 22px auto 0; max-width: 34ch; color: var(--ink2); font-size: 14px; }
+.hz-cta { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 26px; flex-wrap: wrap; }
+.hz-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff !important; font-weight: 500; font-size: 14px; box-shadow: 0 10px 20px -10px rgba(0,0,0,.6); transition: transform .2s; }
+.hz-btn:hover { transform: translateY(-2px); }
+.hz-btn .ar { display: inline-block; transition: transform .25s; }
+.hz-btn:hover .ar { transform: translateX(3px); }
+.hz-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,.25); box-shadow: none; }
+.hz-trust { display: flex; align-items: center; gap: 8px; text-align: left; }
+.hz-faces { display: flex; }
+.hz-faces i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--bg); margin-left: -8px; display: grid; place-items: center; font: 600 10px/1 "Inter", sans-serif; color: #fff; font-style: normal; }
+.hz-faces i:first-child { margin-left: 0; }
+.hz-trust small { color: var(--ink3); font-size: 11px; line-height: 1.2; }
+/* Ô dự án: tấm tối nghiêng, các màn mock bằng CSS (không dùng ảnh gốc). */
+.hz-work { position: relative; margin: 56px 6% 0; padding: 22px; border-radius: 18px; background: #1b1b1d; display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 16px; transform: perspective(1400px) rotateX(10deg); transform-origin: top; box-shadow: 0 40px 60px -30px rgba(0,0,0,.5); }
+.hz-shot { border-radius: 10px; min-height: 160px; position: relative; overflow: hidden; }
+.hz-shot.s1 { background: linear-gradient(160deg, #2f2f33, #1a1a1c); grid-row: span 2; }
+.hz-shot.s1::after { content: ""; position: absolute; left: 22%; top: 12%; width: 56%; height: 78%; border-radius: 14px; background: linear-gradient(#3c3c40, #121214); box-shadow: 0 0 0 4px #4a4a50; }
+.hz-shot.s2 { background: linear-gradient(135deg, #fbe7ec, #fff); }
+.hz-shot.s2::after { content: ""; position: absolute; inset: 22% 10% 14%; background: repeating-linear-gradient(90deg, #f472b6 0 6px, transparent 6px 14px) bottom/100% 50% no-repeat, #fff; border-radius: 6px; box-shadow: 0 6px 18px -10px rgba(0,0,0,.3); }
+.hz-shot.s3 { background: linear-gradient(135deg, #3b37c9, #5b4ff0); }
+.hz-shot.s3::before, .hz-shot.s3::after { content: ""; position: absolute; top: 16%; width: 30%; height: 74%; border-radius: 10px; }
+.hz-shot.s3::before { left: 14%; background: linear-gradient(#ef4444, #f59e0b 50%, #3b82f6); }
+.hz-shot.s3::after { left: 54%; background: linear-gradient(#22c55e, #facc15 50%, #ec4899); }
+.hz-shot.s4 { background: linear-gradient(135deg, #fde047, #16a34a); }
+.hz-shot.s5 { background: linear-gradient(135deg, #f4f4f5, #d4d4d8); }
+.hz-shot.s5::after { content: ""; position: absolute; inset: 20% 12%; border-radius: 6px; background: linear-gradient(90deg, #18181b 30%, #fafafa 30%); }
+.hz-see { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 92px; height: 92px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); display: grid; place-items: center; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); transition: transform .3s; }
+.hz-see:hover { transform: scale(1.08); }
+/* «Hello!»: chữ hiện dần theo cuộn + chip kỹ năng lơ lửng hai bên. */
+.hz-hello { position: relative; text-align: center; padding-bottom: 20px; }
+.hz-reveal { margin: 18px auto 0; max-width: 16em; font-size: clamp(22px, 3.2cqi, 34px); font-weight: 500; letter-spacing: -.04em; line-height: 1.2; }
+.hz-reveal span { color: var(--ink); opacity: var(--o, .18); transition: opacity .25s; }
+.hz-chip { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 6px; border-radius: 999px; background: var(--card); font-size: 11px; font-weight: 500; box-shadow: 0 6px 16px -8px rgba(0,0,0,.25); animation: hzFloat 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.hz-chip::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+@keyframes hzFloat { 50% { transform: translateY(-8px) rotate(var(--rr, 2deg)); } }
+/* 3 thẻ bước nghiêng nối bằng nét cong cam. */
+.hz-steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+.hz-step { position: relative; min-height: 210px; padding: 20px; border-radius: 16px; background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 20px 40px -24px rgba(0,0,0,.35); display: flex; flex-direction: column; transform: rotate(var(--r)) translateY(var(--y, 0)); transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
+.hz-step:hover { transform: rotate(0) translateY(-6px); }
+.hz-step .n { font-size: 44px; font-weight: 400; letter-spacing: -.05em; line-height: 1; }
+.hz-step h3 { margin-top: auto; font-size: 17px; font-weight: 500; letter-spacing: -.03em; }
+.hz-step p { margin-top: 6px; color: var(--ink3); font-size: 12.5px; max-width: 22ch; }
+.hz-loop { position: absolute; left: 40%; top: -8px; width: 26%; height: 90px; pointer-events: none; z-index: 2; overflow: visible; }
+.hz-loop path { fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 260; stroke-dashoffset: var(--dash, 260); transition: stroke-dashoffset 1.2s ease; }
+.hz-loop circle { fill: var(--card); stroke: var(--acc); stroke-width: 2; }
+/* Lời khách: hai cột, gạch dọc giữa. */
+.hz-quotes { display: grid; grid-template-columns: 1fr 1fr; margin-top: 40px; }
+.hz-quote { padding: 8px 28px 8px 0; display: flex; flex-direction: column; gap: 22px; }
+.hz-quote + .hz-quote { padding: 8px 0 8px 28px; border-left: 1px solid var(--line); }
+.hz-quote p { font-size: 15px; letter-spacing: -.02em; }
+.hz-quote p::after { content: "”"; float: right; color: var(--ink3); font-size: 26px; line-height: .6; }
+.hz-who { display: flex; align-items: center; gap: 10px; }
+.hz-who i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 600 12px/1 "Inter", sans-serif; font-style: normal; }
+.hz-who b { display: block; font-size: 12.5px; font-weight: 500; }
+.hz-who small { display: block; color: var(--ink3); font-size: 11px; }
+/* Case study 2×2: thiết bị mock + tên + thẻ. */
+.hz-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 40px; }
+.hz-case { display: block; }
+.hz-case .frame { position: relative; aspect-ratio: 16/10; border-radius: 14px; background: var(--card); overflow: hidden; display: grid; place-items: center; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.hz-case .dev { width: 70%; height: 74%; border-radius: 10px; border: 6px solid #111; background: var(--scr); transform: translateY(14%) rotate(-2deg); transition: transform .5s cubic-bezier(.3,1.3,.5,1); display: grid; place-items: center; overflow: hidden; }
+.hz-case:hover .dev { transform: translateY(6%) rotate(0); }
+.hz-case .dev b { font-size: clamp(16px, 3cqi, 30px); font-weight: 500; letter-spacing: -.05em; line-height: .95; text-align: center; color: var(--tc, #fff); }
+.hz-case .meta { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--ink2); font-size: 12px; }
+.hz-case .meta span:first-child { margin-right: auto; }
+.hz-case .meta span + span { padding: 2px 8px; border-radius: 999px; background: var(--card); font-size: 10.5px; }
+/* Giới thiệu: ảnh chân dung (SVG giả) + đoạn tiểu sử + bảng kinh nghiệm. */
+.hz-about { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 40px; align-items: start; }
+.hz-portrait { position: relative; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; background: radial-gradient(80% 90% at 60% 40%, #5a3a26, #140d09 70%); }
+.hz-portrait svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hz-portrait figcaption { position: absolute; right: 14px; bottom: 12px; color: #fff; font-size: 12px; text-align: right; }
+.hz-portrait figcaption small { display: block; color: rgba(255,255,255,.6); font-size: 10.5px; }
+.hz-bio { color: var(--ink2); font-size: 13.5px; }
+.hz-bio b { color: var(--ink); font-weight: 500; }
+.hz-xp { list-style: none; margin: 22px 0 0; padding: 0; font-size: 12.5px; }
+.hz-xp li { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.hz-xp li span:nth-child(2) { color: var(--ink3); }
+.hz-xp li span:last-child { color: var(--ink3); font-variant-numeric: tabular-nums; }
+/* Giá: công tắc Monthly/Custom, giá lớn, danh sách gồm gì. */
+.hz-price { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; margin-top: 40px; padding: 14px; border-radius: 22px; background: var(--bg2); box-shadow: inset 0 1px 0 #fff, 0 30px 60px -40px rgba(0,0,0,.35); }
+.hz-plan { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+.hz-toggle { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink3); }
+.hz-toggle button { position: relative; width: 34px; height: 20px; border: 0; border-radius: 999px; background: var(--acc); padding: 0; }
+.hz-toggle button::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
+.hz-toggle button[aria-checked="true"]::after { transform: translateX(14px); }
+.hz-toggle .on { color: var(--ink); font-weight: 500; }
+.hz-amt { font-size: clamp(36px, 6cqi, 60px); font-weight: 500; letter-spacing: -.06em; line-height: 1; }
+.hz-amt small { color: var(--ink3); font-size: .6em; letter-spacing: -.04em; font-weight: 400; }
+.hz-plan p { color: var(--ink2); font-size: 13px; max-width: 34ch; }
+.hz-plan .hz-btn { align-self: flex-start; margin-top: auto; }
+.hz-slots { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink2); }
+.hz-slots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.hz-incl { padding: 22px; border-radius: 14px; background: var(--card); }
+.hz-incl h3 { font-size: 14px; font-weight: 500; }
+.hz-incl ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 12.5px; color: var(--ink2); }
+.hz-incl li { display: flex; gap: 9px; align-items: center; }
+.hz-incl li::before { content: "+"; display: grid; place-items: center; width: 15px; height: 15px; border: 1px solid var(--ink3); border-radius: 50%; font-size: 11px; line-height: 1; color: var(--ink2); }
+.hz-incl blockquote { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink2); }
+.hz-perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; margin-top: 28px; font-size: 12px; color: var(--ink2); }
+.hz-perks span::before { content: "◇"; margin-right: 8px; color: var(--ink3); }
+/* FAQ: thẻ «Have more questions?» + danh sách mở gập, dấu + cam xoay thành ×. */
+.hz-faq { display: grid; grid-template-columns: .8fr 1.2fr; gap: 28px; margin-top: 40px; align-items: start; }
+.hz-ask { padding: 18px; border-radius: 16px; background: var(--card); box-shadow: 0 20px 40px -30px rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 14px; }
+.hz-ask .hz-who b { font-size: 13px; }
+.hz-ask .hz-btn { justify-content: center; }
+.hz-ask small { text-align: center; color: var(--ink3); font-size: 11px; }
+.hz-ask small a { color: var(--acc); }
+.hz-qs { border-top: 1px solid var(--line); }
+.hz-q { border-bottom: 1px solid var(--line); }
+.hz-q button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border: 0; background: none; text-align: left; font-size: 14px; letter-spacing: -.02em; }
+.hz-q button::after { content: "+"; color: var(--acc); font-size: 20px; line-height: 1; transition: transform .3s; }
+.hz-q button[aria-expanded="true"]::after { transform: rotate(45deg); }
+.hz-q div { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.hz-q div > p { overflow: hidden; color: var(--ink2); font-size: 13px; }
+.hz-q button[aria-expanded="true"] + div { grid-template-rows: 1fr; }
+.hz-q button[aria-expanded="true"] + div > p { padding-bottom: 16px; }
+/* Khối tối cuối trang. */
+.hz-end { margin-top: 88px; padding: 90px 6% 22px; border-radius: 22px 22px 0 0; background: radial-gradient(90% 70% at 50% 0%, #2a2a2d, #0b0b0c 70%); color: #fff; text-align: center; }
+.hz-end .hz-eyebrow { color: rgba(255,255,255,.45); }
+.hz-end .hz-eyebrow::before, .hz-end .hz-eyebrow::after { background: rgba(255,255,255,.15); }
+.hz-end h2 { margin-top: 12px; font-size: clamp(40px, 8cqi, 84px); font-weight: 500; letter-spacing: -.06em; line-height: 1; background: linear-gradient(180deg, #fff 40%, #8b8b90); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hz-end p { margin: 16px auto 26px; max-width: 40ch; color: rgba(255,255,255,.6); font-size: 13px; }
+.hz-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 80px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.5); font-size: 11.5px; }
+.hz-soc { display: flex; gap: 8px; }
+.hz-soc a { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); font-size: 11px; }
+.hz-soc a:hover { background: rgba(255,255,255,.1); }
+/* Hiện dần khi vào khung. */
+.hz [data-in] { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+.hz [data-in].seen { opacity: 1; transform: none; }
+/* Khung hẹp (điện thoại): một cột. */
+@container hz (max-width: 720px) {
+  .hz-work { grid-template-columns: 1fr 1fr; transform: none; }
+  .hz-shot.s1 { grid-row: auto; grid-column: span 2; }
+  .hz-steps, .hz-quotes, .hz-cases, .hz-about, .hz-price, .hz-faq { grid-template-columns: 1fr; }
+  .hz-step { --r: 0deg !important; --y: 0 !important; min-height: 160px; }
+  .hz-loop, .hz-chip { display: none; }
+  .hz-quote + .hz-quote { padding: 22px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  .hz-perks { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hz *, .hz *::before, .hz *::after { animation: none !important; transition: none !important; }
+  .hz [data-in] { opacity: 1; transform: none; }
+  .hz-reveal span { opacity: 1; }
+}
+/* Biến thể «Từng phần»: các khối đứng riêng. */
+.hz-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.hz-part { padding: 22px; border-radius: 18px; }
+.hz-part > small { display: block; margin-bottom: 14px; color: var(--ink2); font-size: 12px; }
+.hz-part .hz-h1 { margin: 0; font-size: 38px; }
+.hz-note { color: var(--aw-muted, #71717a); font-size: 14px; max-width: 72ch; }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=d31c697dca"></script>
+<div class="hz-page">
+  <div class="aw-sotd" style="padding-top:16px">
+    <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">12 khối</span></p>
+    <h1 class="aw-h1" style="--aw-h1:clamp(40px,7vw,96px)">Hanzo · studio thiết kế theo gói</h1>
+    <p class="aw-lead">Landing page cho studio bán thiết kế theo gói tháng: tiêu đề chèn ảnh viên thuốc giữa chữ, huy hiệu «còn 2 chỗ», chữ hiện dần khi cuộn, 3 thẻ bước nghiêng, case study, giá có công tắc, FAQ mở gập, khối Let's Connect tối.</p>
+    <p class="aw-lead" style="font-size:14px">Dựng lại từ <a href="https://www.facebook.com/share/r/1EYF2uuuzm/" target="_blank" rel="noopener">reel Best Website Templates</a> về mẫu Framer miễn phí <a href="https://bestwebsitetemplate.com/templates/framer/hanzo" target="_blank" rel="noopener">«Hanzo»</a> của Easyfast (Design 8.8/10, Dev 9.15/10). Dựng từ khung hình của video mẫu. Ảnh dự án, chân dung và avatar là hình CSS/SVG giả, không lấy ảnh gốc.</p>
+  </div>
+
+  <section class="hz" id="hz" aria-label="Landing page Hanzo dựng lại">
+    <div class="hz-top">
+      <a class="hz-logo" href="#hz-hero">Hanzo</a>
+      <button type="button" class="hz-burger" id="hz-burger" aria-expanded="false" aria-controls="hz-menu" aria-label="Mở menu trang"><i></i></button>
+    </div>
+    <nav class="hz-menu" id="hz-menu" hidden aria-label="Menu trang Hanzo">
+      <a href="#hz-how">Process <span>01</span></a>
+      <a href="#hz-cases">Work <span>02</span></a>
+      <a href="#hz-about">About <span>03</span></a>
+      <a href="#hz-pricing">Pricing <span>04</span></a>
+      <a href="#hz-faq">FAQ <span>05</span></a>
+      <a href="#hz-end">Contact <span>06</span></a>
+    </nav>
+
+    <header class="hz-hero" id="hz-hero">
+      <span class="hz-badge"><i></i><span>Booking Open — 2 Spots Left</span></span>
+      <h2 class="hz-h1">
+        <span class="l">Unlimited <span class="hz-pill p1" aria-hidden="true"><b></b><b></b><b></b></span> <span class="g">Design</span></span>
+        <span class="l"><span class="g">for</span> <span class="hz-pill p2" aria-hidden="true"><b>MIU</b></span> Solid Startups</span>
+      </h2>
+      <p class="hz-sub">We help startups and brands create beautiful, functional products — fast and hassle-free.</p>
+      <div class="hz-cta">
+        <a class="hz-btn" href="#hz-pricing">Choose your plan <span class="ar">→</span></a>
+        <span class="hz-trust"><span class="hz-faces" id="hz-faces"></span><small>Trusted by<br>Leaders</small></span>
+      </div>
+    </header>
+
+    <div class="hz-work" data-in>
+      <div class="hz-shot s1"></div><div class="hz-shot s2"></div><div class="hz-shot s3"></div>
+      <div class="hz-shot s4"></div><div class="hz-shot s5"></div>
+      <a class="hz-see" href="#hz-cases">See work</a>
+    </div>
+
+    <section class="hz-sec hz-hello" aria-label="Giới thiệu ngắn">
+      <p class="hz-eyebrow">Hello!</p>
+      <p class="hz-reveal" id="hz-reveal">We help startups and enterprise to establish an emotional connection between their products and happy engaged customers</p>
+      <span class="hz-chip" style="left:4%;top:42%;--c:#f97316;--d:0s">Design systems</span>
+      <span class="hz-chip" style="left:8%;top:62%;--c:#18181b;--d:-2s;--rr:-2deg">UI/UX</span>
+      <span class="hz-chip" style="left:3%;top:80%;--c:#3b82f6;--d:-4s">Research</span>
+      <span class="hz-chip" style="right:5%;top:40%;--c:#22c55e;--d:-1s;--rr:-3deg">Animation</span>
+      <span class="hz-chip" style="right:3%;top:60%;--c:#ec4899;--d:-3s">Prototyping</span>
+    </section>
+
+    <section class="hz-sec" id="hz-how" aria-label="Quy trình 3 bước">
+      <p class="hz-eyebrow">Our Process, Explained</p>
+      <h2 class="hz-h2">Here's how it works</h2>
+      <div class="hz-steps" id="hz-steps">
+        <svg class="hz-loop" viewBox="0 0 200 90" aria-hidden="true"><path d="M4 70 C 40 70, 60 10, 95 18 C 130 26, 110 70, 90 60 C 70 50, 120 20, 196 40"/><circle cx="196" cy="40" r="4"/></svg>
+        <article class="hz-step" style="--r:-4deg;--y:14px" data-in><span class="n">1</span><h3>Subscribe</h3><p>Choose a plan and request as many designs as you need.</p></article>
+        <article class="hz-step" style="--r:3deg;--y:-6px" data-in><span class="n">2</span><h3>Request</h3><p>Choose a plan and request as many designs as you need.</p></article>
+        <article class="hz-step" style="--r:-2deg;--y:10px" data-in><span class="n">3</span><h3>Get Your Designs</h3><p>Choose a plan and request as many designs as you need.</p></article>
+      </div>
+      <div class="hz-quotes" data-in>
+        <figure class="hz-quote" style="margin:0"><p>Working with Joris was a game-changer. He instantly understood our vision and turned it into a product our users love.</p><span class="hz-who"><i style="background:#b45309">SL</i><span><b>Sophie Lemaire</b><small>Product Lead at Lumin</small></span></span></figure>
+        <figure class="hz-quote" style="margin:0"><p>Joris brings clarity to every brief. He helped us rebrand from the ground up, and our audience response has been incredible.</p><span class="hz-who"><i style="background:#3f3f46">MB</i><span><b>Milan Bakker</b><small>Founder of Dotted Studio</small></span></span></figure>
+      </div>
+    </section>
+
+    <section class="hz-sec" id="hz-cases" aria-label="Case study">
+      <p class="hz-eyebrow">Our Projects</p>
+      <h2 class="hz-h2">Recent Case Studies</h2>
+      <div class="hz-cases" id="hz-case-grid"></div>
+    </section>
+
+    <section class="hz-sec" id="hz-about" aria-label="Giới thiệu nhà thiết kế">
+      <p class="hz-eyebrow">Our Projects</p>
+      <h2 class="hz-h2">Pushing boundaries <span>since 2011</span></h2>
+      <div class="hz-about" data-in>
+        <figure class="hz-portrait" style="margin:0">
+          <svg viewBox="0 0 400 300" aria-hidden="true"><defs><radialGradient id="hzSkin" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#d9a07a"/><stop offset="1" stop-color="#7a4a30"/></radialGradient></defs>
+            <path d="M80 300 C 90 230, 150 205, 210 205 C 280 205, 330 235, 340 300 Z" fill="#111"/>
+            <rect x="182" y="170" width="46" height="50" rx="18" fill="#8a5638"/>
+            <ellipse cx="205" cy="130" rx="58" ry="70" fill="url(#hzSkin)"/>
+            <path d="M148 112 C 150 60, 200 48, 240 62 C 262 72, 268 96, 262 116 C 250 92, 220 82, 190 88 C 168 92, 156 102, 148 112 Z" fill="#3a2418"/>
+            <path d="M168 168 C 185 192, 225 192, 242 168 C 240 196, 222 206, 205 206 C 188 206, 170 196, 168 168 Z" fill="#4a2e1e" opacity=".75"/>
+            <g fill="none" stroke="#151515" stroke-width="4"><rect x="160" y="118" width="38" height="28" rx="10"/><rect x="212" y="118" width="38" height="28" rx="10"/><path d="M198 128 h14"/></g>
+          </svg>
+          <figcaption>Joris van Dijk<small>Freelance Product Designer</small></figcaption>
+        </figure>
+        <div>
+          <p class="hz-bio"><b>Joris van Dijk is a Dutch designer known for his minimalist, expressive digital work.</b> He helps startups and studios create clean interfaces and strong branding. Based in Utrecht, he blends function with emotion — and often spends his free time cycling or exploring generative art.</p>
+          <ul class="hz-xp">
+            <li><span>Freelance Practice</span><span>Hanzo Co.</span><span>2021 → Now</span></li>
+            <li><span>Design Lead</span><span>Studio North</span><span>2018 → 2021</span></li>
+            <li><span>Senior Designer</span><span>Fieldwork</span><span>2014 → 2018</span></li>
+            <li><span>Product Designer</span><span>Bloom Labs</span><span>2011 → 2014</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="hz-sec" id="hz-pricing" aria-label="Bảng giá">
+      <p class="hz-eyebrow">Pricing</p>
+      <h2 class="hz-h2">Fixed Price, Zero Limits</h2>
+      <div class="hz-price" data-in>
+        <div class="hz-plan">
+          <span class="hz-toggle"><span id="hz-t-m" class="on">Monthly</span><button type="button" role="switch" aria-checked="false" id="hz-tog" aria-label="Đổi giữa gói tháng và dự án riêng"></button><span id="hz-t-c">Custom</span></span>
+          <div class="hz-amt" id="hz-amt" aria-live="polite">$7,500<small>/mo</small></div>
+          <p id="hz-plan-txt">One flat monthly fee. Unlimited requests, one at a time. Pause or cancel anytime.</p>
+          <span class="hz-slots"><i></i>Booking Open — 2 Spots Left</span>
+          <a class="hz-btn" href="#hz-faq">Book Free Discovery Call <span class="ar">→</span></a>
+        </div>
+        <div class="hz-incl">
+          <h3>What's included</h3>
+          <ul id="hz-incl"></ul>
+          <blockquote>«Astrid's minimalist design clarity brought our identity to life. We stand out in a crowded market.»</blockquote>
+        </div>
+      </div>
+      <div class="hz-perks"><span>Senior-level quality</span><span>Systems thinking</span><span>Developer-friendly</span><span>Clear process</span><span>On-brand, every time</span><span>Scalable patterns</span><span>Fast execution</span><span>Thoughtful feedback</span><span>Smooth handoff</span></div>
+    </section>
+
+    <section class="hz-sec" id="hz-faq" aria-label="Câu hỏi thường gặp">
+      <p class="hz-eyebrow">FAQ</p>
+      <h2 class="hz-h2">Your Questions, Answered</h2>
+      <div class="hz-faq">
+        <div class="hz-ask" data-in>
+          <span class="hz-who"><i style="background:#3f3f46">JV</i><span><b>Have more questions?</b><small>Book a free discovery call</small></span></span>
+          <a class="hz-btn" href="#hz-end">Book a Discovery Call <span class="ar">→</span></a>
+          <small>Or, email me at <a href="#hz-end">hello@hanzo.example</a></small>
+        </div>
+        <div class="hz-qs" id="hz-qs"></div>
+      </div>
+    </section>
+
+    <footer class="hz-end" id="hz-end">
+      <p class="hz-eyebrow">2 spots available</p>
+      <h2>Let's Connect</h2>
+      <p>Feel free to contact me if having any questions. I'm available for new projects or just for chatting.</p>
+      <a class="hz-btn ghost" href="#hz-hero">Book a free intro call <span class="ar">→</span></a>
+      <div class="hz-foot"><span>© Hanzo Studio, 2025</span><span class="hz-soc"><a href="#hz-end" aria-label="Threads">@</a><a href="#hz-end" aria-label="X">𝕏</a><a href="#hz-end" aria-label="LinkedIn">in</a><a href="#hz-end" aria-label="Dribbble">◎</a></span></div>
+    </footer>
+  </section>
+
+  <section>
+    <h2 class="aw-h2" style="margin:0 0 12px">Từng phần</h2>
+    <div class="hz-parts" id="hz-parts"></div>
+  </section>
+  <p class="hz-note">Dùng khi: studio hay freelancer bán thiết kế theo gói tháng cần một trang chốt lịch gọi. Điểm nhận diện là ảnh viên thuốc chèn giữa chữ tiêu đề và huy hiệu «còn N chỗ» lặp lại ở hero, ở giá và ở khối cuối, tạo cảm giác khan hiếm. Mọi nút chính dẫn về cùng một hành động: đặt cuộc gọi.</p>
+</div>
+</main>
+<script>
+// Biến thể của sổ patterns.json.
+const VARIANTS = [
+  { id: 'site', vi: 'Cả trang' },
+  { id: 'parts', vi: 'Từng phần' },
+];
+const $ = (id) => document.getElementById(id);
+const root = $('hz');
+const FACES = [['AM', '#b45309'], ['KT', '#0f766e'], ['LR', '#7c3aed'], ['DS', '#be123c'], ['NO', '#c2410c']];
+$('hz-faces').innerHTML = FACES.map(([t, c]) => `<i style="background:${c}">${t}</i>`).join('');
+const CASES = [
+  { name: 'Nitro', tags: ['Design System', 'Web'], scr: 'linear-gradient(90deg,#fafafa 38%,#111 38%)', t: 'Astrid<br>Müeller', tc: '#fff' },
+  { name: 'Fargo', tags: ['Brand', 'Web'], scr: '#fff', t: '<span style="color:#ff5a1f">AN ULTIMATE</span> DESIGN<br>PARTNER FOR WINNING', tc: '#111' },
+  { name: 'Strida', tags: ['Mobile', 'Product'], scr: 'linear-gradient(160deg,#2b2b2e,#0e0e10)', t: 'a design partner<br>focusing on craft', tc: '#a1a1aa' },
+  { name: 'Bravo', tags: ['Web3', 'Landing'], scr: 'radial-gradient(70% 70% at 50% 30%,#1d4ed8,#020617)', t: 'AI-Powered Web3<br>Integration Suite', tc: '#e0e7ff' },
+];
+$('hz-case-grid').innerHTML = CASES.map((c) => `<a class="hz-case" href="#hz-cases" data-in><span class="frame"><span class="dev" style="--scr:${c.scr};--tc:${c.tc}"><b>${c.t}</b></span></span><span class="meta"><span>${c.name}</span>${c.tags.map((t) => `<span>${t}</span>`).join('')}</span></a>`).join('');
+const INCL = ['Unlimited design requests', 'Fast turnarounds', 'Fixed monthly rate', 'Async communication', 'Flexible scope', 'Pause anytime'];
+$('hz-incl').innerHTML = INCL.map((x) => `<li>${x}</li>`).join('');
+const FAQ = [
+  ['What\'s the difference between a subscription and a custom project?', 'A subscription runs month to month with unlimited requests. A custom project has a fixed scope, a fixed price and an end date.'],
+  ['How fast is the turnaround?', 'Most requests come back in two to three working days. Larger requests are split into smaller parts.'],
+  ['How many requests can I make?', 'As many as you like. They are done one at a time, in the order you choose.'],
+  ['What types of design do you handle?', 'Web and app UI, design systems, brand identity, pitch decks and marketing pages.'],
+  ['What tools do you use?', 'Figma for design, Framer for sites, and your own tools for handoff.'],
+  ['Can I pause the subscription?', 'Yes. Pause at any time and the days you did not use stay on your account.'],
+  ['Do you offer development too?', 'Yes, for marketing sites built in Framer. Product code goes to your developers with a clean handoff.'],
+];
+$('hz-qs').innerHTML = FAQ.map(([q, a], i) => `<div class="hz-q"><button type="button" aria-expanded="${i === 0}" aria-controls="hz-a${i}">${q}</button><div id="hz-a${i}" role="region"><p>${a}</p></div></div>`).join('');
+$('hz-qs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const open = b.getAttribute('aria-expanded') === 'true';
+  $('hz-qs').querySelectorAll('button').forEach((x) => x.setAttribute('aria-expanded', 'false')); b.setAttribute('aria-expanded', String(!open)); });
+// Menu tròn: mở/đóng, Esc và bấm ra ngoài đóng.
+const burger = $('hz-burger'), menu = $('hz-menu');
+const setMenu = (on) => { burger.setAttribute('aria-expanded', String(on)); menu.hidden = !on; };
+burger.addEventListener('click', () => setMenu(menu.hidden));
+menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); burger.focus(); } });
+document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !burger.contains(e.target)) setMenu(false); });
+// Công tắc giá Monthly/Custom.
+const PLANS = { m: { amt: '$7,500<small>/mo</small>', txt: 'One flat monthly fee. Unlimited requests, one at a time. Pause or cancel anytime.' },
+  c: { amt: 'From $12k<small>/project</small>', txt: 'A fixed scope with one price and one end date. Good for a launch, a rebrand or an MVP.' } };
+$('hz-tog').addEventListener('click', (e) => { const on = e.currentTarget.getAttribute('aria-checked') !== 'true'; e.currentTarget.setAttribute('aria-checked', String(on));
+  const p = PLANS[on ? 'c' : 'm']; $('hz-amt').innerHTML = p.amt; $('hz-plan-txt').textContent = p.txt; $('hz-t-m').classList.toggle('on', !on); $('hz-t-c').classList.toggle('on', on); });
+// Chữ «Hello!» hiện dần theo vị trí cuộn của đoạn.
+const rv = $('hz-reveal'); rv.innerHTML = rv.textContent.split(' ').map((w) => `<span>${w}</span>`).join(' ');
+const words = [...rv.children];
+function paint() { const r = rv.getBoundingClientRect(), vh = innerHeight; const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (vh * .5)));
+  words.forEach((w, i) => w.style.setProperty('--o', Math.min(1, Math.max(.18, p * words.length - i + .18)).toFixed(2))); }
+addEventListener('scroll', paint, { passive: true }); paint();
+// Hiện dần khi vào khung; nét cong cam vẽ khi thấy thẻ bước.
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { threshold: .15 });
+root.querySelectorAll('[data-in]').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(el); });
+new IntersectionObserver(([e]) => { if (e.isIntersecting) $('hz-steps').querySelector('.hz-loop').style.setProperty('--dash', 0); }, { threshold: .4 }).observe($('hz-steps'));
+// Biến thể «Từng phần»: các khối đứng riêng, dùng lại CSS của trang.
+$('hz-parts').innerHTML = `
+  <div class="hz hz-part"><small>Tiêu đề chèn ảnh viên thuốc (rê chuột vào ảnh)</small><h3 class="hz-h1" style="max-width:none"><span class="l">Unlimited <span class="hz-pill p1" aria-hidden="true"><b></b><b></b><b></b></span> <span class="g">Design</span></span></h3></div>
+  <div class="hz hz-part"><small>Huy hiệu còn chỗ + nút chính + nhóm avatar</small><span class="hz-badge"><i></i>Booking Open — 2 Spots Left</span><div class="hz-cta" style="justify-content:flex-start"><a class="hz-btn" href="#hz-pricing">Choose your plan <span class="ar">→</span></a><span class="hz-trust"><span class="hz-faces">${$('hz-faces').innerHTML}</span><small>Trusted by<br>Leaders</small></span></div></div>
+  <div class="hz hz-part"><small>Thẻ bước nghiêng (rê chuột để dựng thẳng)</small><article class="hz-step" style="--r:-4deg;min-height:150px"><span class="n">2</span><h3>Request</h3><p>Choose a plan and request as many designs as you need.</p></article></div>
+  <div class="hz hz-part" style="background:#0b0b0c;color:#fff"><small style="color:#a1a1aa">Khối Let's Connect tối</small><div class="hz-end" style="margin:0;padding:24px 0;border-radius:0;background:none"><h2 style="font-size:44px">Let's Connect</h2><a class="hz-btn ghost" href="#hz-end">Book a free intro call <span class="ar">→</span></a></div></div>`;
+</script>
+<script src="/search.js?v=d31c697dca" defer></script><script src="/stats.js?v=d31c697dca" defer></script>
+</body>
+</html>
