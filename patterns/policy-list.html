@@ -6,7 +6,7 @@
 <title>Danh sách chính sách — một mục một khối, giá trị là điểm nhìn — uiux-asset</title>
 <meta name="description" content="Danh sách bản ghi đồng dạng (chính sách kế toán): bản cũ chia mỗi mục làm hai khối mờ; ba cách sửa: bảng, thẻ giá trị nổi, bento. Cùng dữ liệu, cùng màu sản phẩm.">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
-<link rel="stylesheet" href="../aw.css?v=d31c697dca">
+<link rel="stylesheet" href="../aw.css?v=af201fb5b8">
 <style>
 .md-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 /* khung sản phẩm: giữ màu app gốc (chữ navy, nhãn xanh mòng két), luôn nền sáng */
@@ -65,7 +65,7 @@
 </style>
 </head>
 <body>
-<main class="aw-wrap"><script src="../aw.js?v=d31c697dca"></script>
+<main class="aw-wrap"><script src="../aw.js?v=af201fb5b8"></script>
 <div class="md-page">
   <div class="aw-sotd" style="padding-top:16px">
     <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">4 bản · cùng dữ liệu</span></p>
@@ -116,6 +116,6 @@ const show = (v) => { document.querySelectorAll('.seg button').forEach((b) => b.
 document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) show(b.dataset.v); });
 show(new URLSearchParams(location.search).get('v') || 'va');
 </script>
-<script src="/search.js?v=d31c697dca" defer></script><script src="/stats.js?v=d31c697dca" defer></script>
+<script src="/search.js?v=af201fb5b8" defer></script><script src="/stats.js?v=af201fb5b8" defer></script>
 </body>
 </html>

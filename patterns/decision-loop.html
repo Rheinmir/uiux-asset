@@ -6,7 +6,7 @@
 <title>Vòng quyết định AI — uiux-asset</title>
 <meta name="description" content="Bộ thẻ «Decision Loop»: thẻ đầu vào, thẻ model phân loại có đầu ra định kiểu, thẻ luật IF/AND/THEN/ELSE, 4 thẻ kết quả có bộ đếm, đường chấm nối và vòng Learn. Chạy thật: từng ticket đi qua model, qua luật, rồi tự làm hoặc chuyển người.">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
-<link rel="stylesheet" href="../aw.css?v=d31c697dca">
+<link rel="stylesheet" href="../aw.css?v=af201fb5b8">
 <style>
 .dl-page { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 .dl-page a { color: inherit; }
@@ -101,7 +101,7 @@
 </style>
 </head>
 <body>
-<main class="aw-wrap"><script src="../aw.js?v=d31c697dca"></script>
+<main class="aw-wrap"><script src="../aw.js?v=af201fb5b8"></script>
 <div class="dl-page">
   <div class="aw-sotd" style="padding-top:16px">
     <p class="aw-sotd__sub"><span>Pattern</span><span class="aw-tag aw-tag--medium">7 thẻ</span></p>
@@ -286,6 +286,6 @@ $('dl-play').textContent = playing ? 'Pause' : 'Play'; $('dl-play').setAttribute
 let seen = false;
 new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; layout(); if (playing) step(run); } }).observe($('dl'));
 </script>
-<script src="/search.js?v=d31c697dca" defer></script><script src="/stats.js?v=d31c697dca" defer></script>
+<script src="/search.js?v=af201fb5b8" defer></script><script src="/stats.js?v=af201fb5b8" defer></script>
 </body>
 </html>
