@@ -76,6 +76,7 @@
       ['patterns/palettes.html', 'Bảng màu', 'Bảng màu 4 màu, chép hex', 6],
       ['patterns/accent-rule.html', 'Một màu nhấn', '2 màu nền + 1 màu cho nút, thử nheo mắt', 3],
       ['skills/', 'Skills', 'Claude skill từ một bài viết', 40],
+      ['themes/', 'Themes', 'Theme từ DESIGN.md: màu, chữ, chép CSS', 134],
       ['rules/', 'Chuẩn UI Hang', '244 luật đo được, audit tự động', 244],
       ['scoring/', 'Chấm điểm UI/UX', 'Rubric 10 tiêu chí, chấm thử, bộ tài liệu', 10]]]];
   window.AW_CAT = CAT;

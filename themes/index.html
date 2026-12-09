@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Themes — 134 theme từ DESIGN.md — uiux-asset</title>
+<meta name="description" content="134 theme dựng từ các tệp DESIGN.md của VoltAgent/awesome-design-md (MIT): bảng màu, kiểu chữ, bo góc, khoảng cách. Xem thử, chép CSS, tải DESIGN.md gốc.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ovs-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="../aw.css?v=af201fb5b8">
+<style>
+.th-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.th-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--aw-rounded-normal, 12px); background: var(--aw-nf-bg-2, #f2f2f2); min-width: 0; }
+.th-prev { border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 150px; border: 1px solid var(--t-border, transparent); background: var(--t-bg); color: var(--t-fg); }
+.th-prev b { font-size: 22px; line-height: 1.15; font-weight: 600; }
+.th-prev span { font-size: 13px; line-height: 1.4; opacity: .8; }
+.th-row { display: flex; gap: 8px; align-items: center; margin-top: auto; flex-wrap: wrap; }
+.th-btn { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 0; background: var(--t-accent); color: var(--t-bg); }
+.th-chip { font-size: 12px; padding: 6px 12px; border-radius: 999px; background: var(--t-surface); color: var(--t-fg); border: 1px solid var(--t-border); }
+.th-sw { display: flex; gap: 4px; flex-wrap: wrap; }
+.th-sw i { width: 20px; height: 20px; border-radius: 5px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); display: block; }
+.th-card h3 { margin: 0; font-size: 17px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.th-card p { margin: 0; font-size: 13px; line-height: 1.5; opacity: .8; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.th-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.th-act { display: flex; gap: 8px; flex-wrap: wrap; }
+.th-act button, .th-act a { font: inherit; font-size: 12.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; text-decoration: none; }
+.th-act button:focus-visible, .th-act a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#cats { flex-wrap: nowrap; }
+</style>
+</head>
+<body>
+<main class="aw-wrap"><script src="../aw.js?v=af201fb5b8"></script>
+<div class="aw-crumb">
+<h1>Themes <span class="aw-tag aw-tag--bold" id="total">134</span></h1>
+<span>Dựng từ <a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener">VoltAgent/awesome-design-md</a> (MIT). Mỗi theme là một tệp CSS biến, kèm DESIGN.md gốc nguyên văn để đưa cho AI agent.</span>
+</div>
+<div class="aw-filters">
+<label class="aw-search"><button type="button" aria-label="Tìm" tabindex="-1"><span class="ms">search</span></button>
+<input id="q" type="search" placeholder="Lọc theo tên, mô tả, phông chữ" aria-label="Lọc theme"></label>
+<span class="grow"></span>
+<span class="aw-filter has-count" title="Số theme khớp"><span class="aw-count" id="n">0</span></span>
+</div>
+<div class="aw-filters" id="modes" role="group" aria-label="Sáng hoặc tối" style="margin-top:8px"></div>
+<div class="aw-filters" id="kinds" role="group" aria-label="Nguồn dữ liệu" style="margin-top:8px"></div>
+<div class="th-grid" id="g"></div>
+<p id="msg" role="status" hidden>Không có theme nào khớp.</p>
+<p class="m-note" style="margin-top:28px;max-width:75ch;line-height:1.6;opacity:.8">Tên theme là «phong cách của» một thương hiệu; không có logo hay chữ ký thương hiệu, chỉ có màu, kiểu chữ, bo góc và khoảng cách rút từ tệp phân tích. Phông chỉ được gọi tên trong CSS, không nạp sẵn. Thẻ có nhãn «suy đoán» có màu nền, chữ, nhấn, bề mặt hay viền không có tên rõ trong tệp nên được chọn theo bảng màu. Thẻ «từ văn bản» là 10 tệp không có dữ liệu cấu trúc: màu lấy từ mã hex trong lời văn, độ chắc thấp hơn. Giấy phép MIT của kho gốc nằm ở <a href="LICENSE">LICENSE</a>, nguồn ở <a href="SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const HEXRE = /^#[0-9a-f]{6}$/i;
+  const state = { q: '', mode: 'all', kind: 'all' };
+  let all = [];
+  const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  const chips = (host, items, key) => {
+    host.replaceChildren();
+    for (const [v, label] of items) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'aw-filter';
+      b.textContent = label;
+      b.setAttribute('aria-pressed', String(state[key] === v));
+      b.onclick = () => { state[key] = v; chips(host, items, key); draw(); };
+      host.append(b);
+    }
+  };
+
+  const card = (t) => {
+    const el = document.createElement('article');
+    el.className = 'th-card';
+    const sem = t.semantic;
+    const prev = document.createElement('div');
+    prev.className = 'th-prev';
+    for (const [k, v] of Object.entries(sem)) if (HEXRE.test(v)) prev.style.setProperty('--t-' + k, v);
+    const head = document.createElement('b');
+    head.textContent = 'Aa Bb Cc 123';
+    const f = String(t.display_font || '').replace(/["'\\;{}]/g, '').trim();
+    if (f) head.style.fontFamily = `"${f}", system-ui, sans-serif`;
+    const sub = document.createElement('span');
+    sub.textContent = 'Tiêu đề, đoạn chữ và nút theo màu của theme.';
+    const row = document.createElement('div');
+    row.className = 'th-row';
+    const btn = document.createElement('span');
+    btn.className = 'th-btn';
+    btn.textContent = 'Nút chính';
+    const chip = document.createElement('span');
+    chip.className = 'th-chip';
+    chip.textContent = 'Thẻ phụ';
+    row.append(btn, chip);
+    prev.append(head, sub, row);
+
+    const sw = document.createElement('div');
+    sw.className = 'th-sw';
+    for (const h of t.palette) if (HEXRE.test(h)) { const i = document.createElement('i'); i.style.background = h; i.title = h; sw.append(i); }
+
+    const h3 = document.createElement('h3');
+    h3.textContent = t.name;
+    const tags = document.createElement('div');
+    tags.className = 'th-tags';
+    const tag = (txt, cls) => { const s = document.createElement('span'); s.className = 'aw-tag ' + (cls || ''); s.textContent = txt; tags.append(s); };
+    tag(t.mode === 'dark' ? 'tối' : 'sáng');
+    if (!t.structured) tag('từ văn bản', 'aw-tag--medium');
+    if (t.inferred && t.inferred.length) { const s = document.createElement('span'); s.className = 'aw-tag'; s.textContent = 'suy đoán'; s.title = 'Suy đoán theo bảng màu: ' + t.inferred.join(', '); tags.append(s); }
+    const p = document.createElement('p');
+    p.textContent = t.description || '';
+    p.title = t.description || '';
+
+    const act = document.createElement('div');
+    act.className = 'th-act';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = 'Chép CSS';
+    copy.onclick = async () => {
+      try {
+        const css = await (await fetch('css/' + t.slug + '.css')).text();
+        await navigator.clipboard.writeText(css);
+        copy.textContent = 'Đã chép';
+      } catch { copy.textContent = 'Không chép được'; }
+      setTimeout(() => { copy.textContent = 'Chép CSS'; }, 1600);
+    };
+    const dl = document.createElement('a');
+    dl.href = 'md/' + t.slug + '.md';
+    dl.download = t.slug + '-DESIGN.md';
+    dl.textContent = 'Tải DESIGN.md';
+    const view = document.createElement('a');
+    view.href = 'css/' + t.slug + '.css';
+    view.target = '_blank';
+    view.rel = 'noopener';
+    view.textContent = 'Xem CSS';
+    act.append(copy, view, dl);
+    el.append(prev, sw, h3, tags, p, act);
+    return el;
+  };
+
+  const draw = () => {
+    const q = fold(state.q);
+    const list = all.filter((t) =>
+      (state.mode === 'all' || t.mode === state.mode) &&
+      (state.kind === 'all' || (state.kind === 'tok' ? t.structured : !t.structured)) &&
+      (!q || fold([t.slug, t.name, t.description, (t.fonts || []).join(' ')].join(' ')).includes(q)));
+    $('g').replaceChildren(...list.map(card));
+    $('n').textContent = list.length;
+    $('msg').hidden = list.length > 0;
+  };
+
+  fetch('index.json').then((r) => r.json()).then((d) => {
+    all = d.themes;
+    $('total').textContent = d.total;
+    chips($('modes'), [['all', 'Tất cả'], ['dark', 'Tối'], ['light', 'Sáng']], 'mode');
+    chips($('kinds'), [['all', 'Mọi nguồn'], ['tok', 'Có dữ liệu cấu trúc'], ['txt', 'Từ văn bản']], 'kind');
+    $('q').addEventListener('input', (e) => { state.q = e.target.value; draw(); });
+    draw();
+  }).catch(() => { $('msg').hidden = false; $('msg').textContent = 'Không tải được index.json.'; });
+})();
+</script>
+</body>
+</html>
